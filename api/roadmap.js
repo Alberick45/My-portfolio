@@ -1,3 +1,5 @@
+import { requireAdmin } from './_auth.js';
+
 export default async function handler(req, res) {
   // Setup simple CORS headers
   res.setHeader('Access-Control-Allow-Origin', '*');

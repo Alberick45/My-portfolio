@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { adminLogin, adminLogout } from '../lib/adminAuth';
 import { Terminal as TerminalIcon, X } from 'lucide-react';
 import { useVisitor } from '../context/VisitorContext';
 import { WORKSHOP_DATA } from '../config/workshopData';
@@ -156,15 +157,14 @@ const TerminalConsole: React.FC<TerminalConsoleProps> = ({ isOpen, onClose }) =>
           newHistory.push({ text: 'Access status: Already authenticated as ADMINISTRATOR.', type: 'success' });
         } else {
           setIsAuthenticating(true);
-          setAuthStep('username');
+          setAuthStep('password');
           newHistory.push({ text: 'Entering Console security protocol.', type: 'output' });
-          newHistory.push({ text: 'Enter Administrator Username: ', type: 'output' });
+          newHistory.push({ text: 'Enter Security Password: ', type: 'output' });
         }
         break;
 
       case 'logout':
-        localStorage.removeItem('isAdminLoggedIn');
-        window.dispatchEvent(new Event('storage'));
+        adminLogout();
         newHistory.push({ text: 'Console session terminated. Logged out.', type: 'error' });
         break;
 
@@ -187,42 +187,18 @@ const TerminalConsole: React.FC<TerminalConsoleProps> = ({ isOpen, onClose }) =>
     setInputVal('');
   };
 
-  const handleAuthInput = (val: string, newHistory: LogLine[]) => {
-    if (authStep === 'username') {
-      setAuthUsername(val);
-      setAuthStep('password');
-      newHistory.push({ text: 'Enter Security Password: ', type: 'output' });
-      setHistory(newHistory);
+  const handleAuthInput = async (val: string, newHistory: LogLine[]) => {
+    if (authStep === 'password') {
       setInputVal('');
-    } else if (authStep === 'password') {
-      // Fetch credential check
-      const savedCreds = localStorage.getItem('admin_credentials');
-      let authSuccess = false;
-      
-      if (savedCreds) {
-        try {
-          const creds = JSON.parse(savedCreds);
-          authSuccess = (authUsername === creds.username && val === creds.password);
-        } catch(e) {}
+      const ok = await adminLogin(val);
+      if (ok) {
+        newHistory.push({ text: 'CONSOLE_AUTH: SUCCESS. Administrator session unlocked.', type: 'success' });
       } else {
-        // Fallback default password is admin
-        authSuccess = (authUsername === 'admin' && val === 'admin');
+        newHistory.push({ text: 'CONSOLE_AUTH: FAIL. Invalid credentials.', type: 'error' });
       }
-
-      if (authSuccess) {
-        localStorage.setItem('isAdminLoggedIn', 'true');
-        window.dispatchEvent(new Event('storage')); // Notify other components
-        newHistory.push({ text: 'CONSOLE_AUTH: SUCCESS. Administrator credentials validated.', type: 'success' });
-        newHistory.push({ text: 'Admin permissions unlocked across all modules.', type: 'success' });
-      } else {
-        newHistory.push({ text: 'CONSOLE_AUTH: FAIL. Invalid credentials sequence.', type: 'error' });
-      }
-
       setIsAuthenticating(false);
       setAuthStep(null);
-      setAuthUsername('');
       setHistory(newHistory);
-      setInputVal('');
     }
   };
 

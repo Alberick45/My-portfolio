@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { adminHeaders, adminLogin, adminLogout } from '../lib/adminAuth';
 import { Calendar, Clock, ArrowRight, Plus, X, Trash2, Edit2, Lock, Key } from 'lucide-react';
 import { SocialShareBar } from './3d/WorkshopModal';
 
@@ -233,7 +234,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
 
         const signRes = await fetch("/api/sign-cloudinary", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: adminHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify({ params: paramsToSign })
         });
 
@@ -274,7 +275,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
         try {
           const res = await fetch("/api/upload", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: adminHeaders({ "Content-Type": "application/json" }),
             body: JSON.stringify({
               filename: file.name,
               fileContent: rawBase64
@@ -320,7 +321,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
     return localStorage.getItem('isAdminLoggedIn') === 'true';
   });
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [hasCredentials, setHasCredentials] = useState(false);
+  const [hasCredentials] = useState(true);
   
   // Login / Registration Form State
   const [authUsername, setAuthUsername] = useState('');
@@ -396,11 +397,6 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
       }
     }
 
-    const adminUser = localStorage.getItem('admin_user');
-    const adminPassHash = localStorage.getItem('admin_pass_hash');
-    if (adminUser && adminPassHash) {
-      setHasCredentials(true);
-    }
 
     const handleStorageChange = () => {
       setIsAdminLoggedIn(localStorage.getItem('isAdminLoggedIn') === 'true');
@@ -417,9 +413,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
     try {
       await fetch("/api/posts", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: adminHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ posts: updatedPosts }),
       });
     } catch (err) {
@@ -478,44 +472,17 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
-
-    if (!authUsername || !authPassword) {
-      setAuthError('Please fill in all fields.');
+    if (!authPassword) {
+      setAuthError('Enter the admin password.');
       return;
     }
-
-    if (!hasCredentials) {
-      // Registration flow
-      if (authPassword !== authConfirmPassword) {
-        setAuthError('Passwords do not match.');
-        return;
-      }
-
-      const passHash = await hashPassword(authPassword);
-      localStorage.setItem('admin_user', authUsername);
-      localStorage.setItem('admin_pass_hash', passHash);
-      setHasCredentials(true);
+    const ok = await adminLogin(authPassword);
+    setAuthPassword('');
+    if (ok) {
       setIsAdminLoggedIn(true);
       setIsAuthModalOpen(false);
-      setAuthUsername('');
-      setAuthPassword('');
-      setAuthConfirmPassword('');
     } else {
-      // Login flow
-      const storedUser = localStorage.getItem('admin_user');
-      const storedHash = localStorage.getItem('admin_pass_hash');
-      const enteredHash = await hashPassword(authPassword);
-
-      if (authUsername === storedUser && enteredHash === storedHash) {
-        setIsAdminLoggedIn(true);
-        localStorage.setItem('isAdminLoggedIn', 'true');
-        window.dispatchEvent(new Event('storage'));
-        setIsAuthModalOpen(false);
-        setAuthUsername('');
-        setAuthPassword('');
-      } else {
-        setAuthError('Invalid username or password.');
-      }
+      setAuthError('Invalid password.');
     }
   };
 
@@ -603,14 +570,12 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
             {hasCredentials && (
               <button 
                 onClick={() => {
-                  const nextState = !isAdminLoggedIn;
-                  setIsAdminLoggedIn(nextState);
-                  if (nextState) {
-                    localStorage.setItem('isAdminLoggedIn', 'true');
+                  if (isAdminLoggedIn) {
+                    adminLogout();
+                    setIsAdminLoggedIn(false);
                   } else {
-                    localStorage.removeItem('isAdminLoggedIn');
+                    setIsAuthModalOpen(true);
                   }
-                  window.dispatchEvent(new Event('storage'));
                 }}
                 className="text-[10px] uppercase font-bold border border-sky-500/20 bg-slate-900 text-sky-400 px-3 py-1.5 rounded-lg hover:bg-slate-800 transition-all"
               >
@@ -652,9 +617,8 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
                 </button>
                 <button
                   onClick={() => {
+                    adminLogout();
                     setIsAdminLoggedIn(false);
-                    localStorage.removeItem('isAdminLoggedIn');
-                    window.dispatchEvent(new Event('storage'));
                   }}
                   className="bg-slate-950 border border-red-500/20 hover:border-red-500/55 text-red-400 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide transition-all"
                 >
@@ -773,7 +737,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
             <div className="p-6 border-b border-sky-950/60 flex justify-between items-center bg-slate-900 rounded-t-2xl">
               <h3 className="text-sm font-bold text-white flex items-center font-mono-tech uppercase">
                 <Key size={16} className="text-sky-400 mr-2" />
-                {hasCredentials ? 'Console Auth' : 'Initialize Key'}
+                Console Auth
               </h3>
               <button 
                 onClick={() => {
@@ -793,17 +757,6 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
                 </div>
               )}
 
-              <div>
-                <label className="block text-slate-400 mb-1.5 uppercase">// Username</label>
-                <input 
-                  type="text" 
-                  value={authUsername}
-                  onChange={(e) => setAuthUsername(e.target.value)}
-                  placeholder="Enter administrator username"
-                  className="w-full px-4 py-2.5 rounded-lg border border-sky-950 bg-slate-950 text-white focus:outline-none focus:border-sky-400"
-                  required
-                />
-              </div>
 
               <div>
                 <label className="block text-slate-400 mb-1.5 uppercase">// Password</label>

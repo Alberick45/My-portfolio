@@ -27,3 +27,6 @@ backend/uploads/
 backend/__pycache__/
 *.timestamp-*.mjs
 
+# Local dev visitor log (production visitor logs go to Vercel runtime logs)
+public/visitors.json
+

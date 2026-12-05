@@ -140,7 +140,8 @@ npx vercel dev
 To access the Admin panel for writing articles or updating roadmap items:
 1. Open the Terminal console at the bottom of the page.
 2. Type `sudo admin` or click the **Admin Login** button in the Blog/Goals section.
-3. Authenticate to unlock writing, editing, and upload tools.
+3. Enter the admin password. It is the `ADMIN_TOKEN` environment variable set in Vercel (see `.env.example`).
+4. Authentication is checked on the server for every write (`/api/posts`, `/api/roadmap`, `/api/upload`, `/api/sign-cloudinary`). If `ADMIN_TOKEN` is not set, all writes are refused.
 
 ---
 

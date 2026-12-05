@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { adminHeaders } from '../lib/adminAuth';
 import { Target, ArrowRight, Activity, Calendar, Compass, Plus, Edit2, Trash2, X } from 'lucide-react';
 
 interface RoadmapItem {
@@ -30,8 +31,7 @@ const DEFAULT_ROADMAP_LANES: RoadmapLane[] = [
     title: '02. Next',
     subtitle: 'Scheduled engineering queue',
     items: [
-      { title: 'Develop Robotics Platform', description: 'Modular motorized chassis drafting with real-time feedback loops via WebSockets.', status: 'pending', timeframe: 'Q4 2026' },
-      { title: 'LoRa Mesh Network Nodes', description: 'Field testing solar-powered node housings in regional Ghana areas.', status: 'pending', timeframe: 'Q1 2027' }
+      { title: 'Develop Robotics Platform', description: 'Modular motorized chassis drafting with real-time feedback loops via WebSockets.', status: 'pending', timeframe: 'Q4 2026' }
     ]
   },
   {
@@ -134,9 +134,7 @@ const Goals: React.FC = () => {
     try {
       await fetch("/api/roadmap", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: adminHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ roadmap: updatedLanes }),
       });
     } catch (err) {
