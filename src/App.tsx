@@ -10,6 +10,7 @@ import Footer from './components/Footer';
 import TerminalConsole from './components/TerminalConsole';
 import Loader from './components/Loader';
 import DoorbellIntro from './components/DoorbellIntro';
+import CinematicOverlay from './components/CinematicOverlay';
 import { SceneStage } from './components/3d/SceneStage';
 import { VisitorProvider } from './context/VisitorContext';
 import { WORKSHOP_STATIONS, ROOM_CONFIG } from './config/workshopConfig';
@@ -76,7 +77,7 @@ function PortfolioApp() {
             <SceneStage onOpenTerminal={() => setIsTerminalOpen(true)} />
 
             {/* Accessible hidden semantic DOM tree for SEO crawlers and screen readers */}
-            <main className="sr-only" aria-hidden="true">
+            <main className="sr-only">
               <Hero />
               <About />
               <Projects />
@@ -86,6 +87,7 @@ function PortfolioApp() {
             </main>
           </div>
         )}
+        {currentPath !== '/journal' && <CinematicOverlay />}
         <TerminalConsole isOpen={isTerminalOpen} onClose={() => setIsTerminalOpen(false)} />
       </div>
     </>

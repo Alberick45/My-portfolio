@@ -101,8 +101,9 @@ export const DoorbellIntro: React.FC<DoorbellIntroProps> = ({ onComplete }) => {
   const triggerDoorOpen = async (name: string) => {
     setVisitor(name);
 
-    // POST entry securely to backend API (/api/visitors) without email telemetry
+    // Only named visitors are logged; skipping stays anonymous.
     try {
+      if (name === 'Guest Visitor') throw new Error('anonymous');
       await fetch('/api/visitors', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -112,7 +113,7 @@ export const DoorbellIntro: React.FC<DoorbellIntroProps> = ({ onComplete }) => {
         })
       });
     } catch (err) {
-      console.warn("Could not log visitor to backend:", err);
+      if ((err as Error).message !== 'anonymous') console.warn("Could not log visitor to backend:", err);
     }
 
     setStep('opening');
@@ -177,14 +178,14 @@ export const DoorbellIntro: React.FC<DoorbellIntroProps> = ({ onComplete }) => {
               </div>
               <div>
                 <label className="block text-slate-300 text-xs mb-2">
-                  &gt; WHO&apos;S THERE? ENTER YOUR NAME: <span className="text-rose-400">*</span>
+                  &gt; WHO&apos;S THERE? ENTER YOUR NAME <span className="text-slate-500">(optional)</span>:
                 </label>
                 <div className="relative flex items-center">
                   <span className="absolute left-3 text-amber-400 text-xs">&gt;</span>
                   <input
                     ref={nameInputRef}
                     type="text"
-                    required
+                    maxLength={30}
                     value={inputName}
                     onChange={(e) => setInputName(e.target.value)}
                     placeholder="e.g. Alex"
@@ -192,10 +193,18 @@ export const DoorbellIntro: React.FC<DoorbellIntroProps> = ({ onComplete }) => {
                   />
                 </div>
               </div>
-              <div className="flex justify-end">
+              <div className="flex justify-end items-center gap-3">
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => { setIsSubmitting(true); triggerDoorOpen('Guest Visitor'); }}
+                  className="text-xs text-slate-400 hover:text-white underline underline-offset-4 transition-colors"
+                >
+                  Skip
+                </button>
                 <button
                   type="submit"
-                  disabled={!inputName.trim() || isSubmitting}
+                  disabled={isSubmitting}
                   className="flex items-center space-x-1.5 px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-xs rounded-lg hover:brightness-110 disabled:opacity-40 transition-all shadow-md"
                 >
                   <span>ENTER WORKSHOP</span>

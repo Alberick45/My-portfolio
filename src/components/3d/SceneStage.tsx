@@ -365,24 +365,24 @@ export const SceneStage: React.FC<SceneStageProps> = ({ onOpenTerminal }) => {
                       logEntries: proj.logEntries,
                     });
                   }}
-                  faceClassName="bg-slate-900/90 border-2 border-cyan-400/50 shadow-[0_0_25px_rgba(56,189,248,0.3)] hover:border-cyan-300 hover:shadow-[0_0_35px_rgba(56,189,248,0.5)] transition-all"
+                  faceClassName="bg-[#15171d]/95 border border-amber-200/25 shadow-[0_22px_45px_rgba(0,0,0,0.7)] hover:border-amber-200/60 hover:shadow-[0_0_30px_rgba(217,164,65,0.25)] transition-all"
                   frontContent={
                     <div className="w-full h-full flex flex-col justify-between items-center p-2.5 font-mono-tech select-none">
-                      <div className="text-[8px] text-cyan-400 font-bold uppercase tracking-widest">// FINISHED</div>
+                      <div className="text-[8px] text-amber-400 font-bold uppercase tracking-widest">// FINISHED</div>
 
                       {/* Physical Prop Graphics: Microchip + PCB Trace Lines */}
-                      <div className="relative p-3 bg-slate-950 rounded-lg border border-cyan-500/40 text-cyan-400 shadow-inner w-full flex flex-col items-center">
-                        <Cpu className="w-6 h-6 animate-pulse z-10" />
+                      <div className="relative p-3 bg-slate-950 rounded-lg border border-amber-500/40 text-amber-400 shadow-inner w-full flex flex-col items-center">
+                        <Cpu className="w-6 h-6 z-10" />
                         <svg viewBox="0 0 100 40" className="w-full h-6 absolute inset-0 opacity-40 pointer-events-none">
-                          <path d="M10,20 L30,20 L40,10 L70,10 L80,20 L90,20" fill="none" stroke="#38bdf8" strokeWidth="1.5" />
-                          <circle cx="30" cy="20" r="2" fill="#38bdf8" />
-                          <circle cx="70" cy="10" r="2" fill="#38bdf8" />
+                          <path d="M10,20 L30,20 L40,10 L70,10 L80,20 L90,20" fill="none" stroke="#d9a441" strokeWidth="1.5" />
+                          <circle cx="30" cy="20" r="2" fill="#d9a441" />
+                          <circle cx="70" cy="10" r="2" fill="#d9a441" />
                         </svg>
                       </div>
 
                       <div className="text-center w-full">
                         <div className="text-[10px] font-bold text-white line-clamp-1">{proj.title}</div>
-                        <div className="mt-1 inline-block bg-cyan-950 border border-cyan-500/40 text-cyan-300 text-[8px] font-bold px-2 py-0.5 rounded">
+                        <div className="mt-1 inline-block bg-stone-900 border border-amber-500/40 text-amber-300 text-[8px] font-bold px-2 py-0.5 rounded">
                           {proj.placard}
                         </div>
                       </div>
@@ -687,8 +687,8 @@ export const SceneStage: React.FC<SceneStageProps> = ({ onOpenTerminal }) => {
                       </div>
                       <div className="space-y-1 my-1">
                         <div className="text-xs font-bold text-white">ROADMAP MILESTONES</div>
-                        <div className="text-[8px] text-sky-300">• Q1 2026: LoRa Mesh Fleet</div>
-                        <div className="text-[8px] text-amber-300">• Q2 2026: Edge AI Vision</div>
+                        <div className="text-[8px] text-sky-300">• 2025: Sanitary Hub Pro</div>
+                        <div className="text-[8px] text-amber-300">• Now: ThoughtHolder</div>
                       </div>
                       <div className="self-center bg-white text-slate-950 font-bold px-2 py-0.5 rounded text-[8px]">
                         ROADMAP PLANS

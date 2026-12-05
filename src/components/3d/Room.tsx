@@ -122,6 +122,7 @@ export const Room: React.FC = () => {
           top: `-${L / 2}px`,
           transform: `translate3d(0, ${halfH}px, ${CZ}px) rotateX(90deg)`,
           backgroundImage: `
+            linear-gradient(90deg, transparent 28%, rgba(255, 232, 196, 0.07) 50%, transparent 72%),
             linear-gradient(to bottom, #090d16 0%, #111827 40%, #0c101a 100%),
             radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.03) 0%, transparent 80%)
           `,
@@ -132,7 +133,7 @@ export const Room: React.FC = () => {
         <div
           className="absolute inset-y-0 left-0 w-8"
           style={{
-            backgroundImage: 'repeating-linear-gradient(45deg, #d97706, #d97706 12px, #0f172a 12px, #0f172a 24px)',
+            backgroundImage: 'linear-gradient(90deg, #1f1810, #6f5428 50%, #1f1810)',
             borderRight: '1px solid rgba(245, 158, 11, 0.4)',
           }}
         />
@@ -141,7 +142,7 @@ export const Room: React.FC = () => {
         <div
           className="absolute inset-y-0 right-0 w-8"
           style={{
-            backgroundImage: 'repeating-linear-gradient(-45deg, #d97706, #d97706 12px, #0f172a 12px, #0f172a 24px)',
+            backgroundImage: 'linear-gradient(90deg, #1f1810, #6f5428 50%, #1f1810)',
             borderLeft: '1px solid rgba(245, 158, 11, 0.4)',
           }}
         />
@@ -155,9 +156,9 @@ export const Room: React.FC = () => {
               x2="50%"
               y2="100%"
               stroke="#38bdf8"
-              strokeWidth="2"
-              strokeDasharray="16 16"
-              opacity="0.4"
+              strokeWidth="1.5"
+              strokeDasharray="16 22"
+              opacity="0.16"
             />
           </svg>
         </div>
@@ -169,7 +170,7 @@ export const Room: React.FC = () => {
             className="absolute left-1/2 -translate-x-1/2 w-80 h-80 rounded-full pointer-events-none"
             style={{
               top: `${posZ + 250}px`,
-              background: 'radial-gradient(circle, rgba(251, 191, 36, 0.12) 0%, rgba(245, 158, 11, 0.04) 50%, transparent 75%)',
+              background: 'radial-gradient(circle, rgba(251, 191, 36, 0.20) 0%, rgba(245, 158, 11, 0.07) 50%, transparent 75%)',
             }}
           />
         ))}
@@ -321,9 +322,9 @@ export const Room: React.FC = () => {
         </div>
 
         {/* Bottom Half: Opening showing Daylight Sky */}
-        <div className="w-full h-80 bg-gradient-to-b from-sky-200 via-sky-100 to-slate-200 relative flex justify-center items-center shadow-[inset_0_20px_30px_rgba(0,0,0,0.5)]">
+        <div className="w-full h-80 bg-gradient-to-b from-[#31445f] via-[#1b2635] to-[#0e141d] relative flex justify-center items-center shadow-[inset_0_20px_30px_rgba(0,0,0,0.5)]">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(56,189,248,0.1)_1px,transparent_1px),linear-gradient(to_bottom,rgba(56,189,248,0.1)_1px,transparent_1px)] [background-size:20px_20px]" />
-          <div className="font-mono-tech text-xs font-bold text-slate-600/40 uppercase tracking-[0.3em] z-10">
+          <div className="font-mono-tech text-xs font-bold text-slate-300/25 uppercase tracking-[0.3em] z-10">
             // OUTSIDE DAYLIGHT ACCESS
           </div>
         </div>
@@ -346,19 +347,19 @@ export const Room: React.FC = () => {
         <div
           className="absolute top-0 inset-x-0 h-10 bg-slate-900 border-b-2 border-amber-500/60 shadow-lg"
           style={{
-            backgroundImage: 'repeating-linear-gradient(90deg, #d97706, #d97706 20px, #0f172a 20px, #0f172a 40px)',
+            backgroundImage: 'linear-gradient(90deg, #1f1810, #6f5428 50%, #1f1810)',
           }}
         />
         <div
           className="absolute inset-y-0 left-0 w-5 bg-slate-900 border-r border-amber-500/50"
           style={{
-            backgroundImage: 'repeating-linear-gradient(45deg, #d97706, #d97706 10px, #0f172a 10px, #0f172a 20px)',
+            backgroundImage: 'linear-gradient(90deg, #1f1810, #6f5428 50%, #1f1810)',
           }}
         />
         <div
           className="absolute inset-y-0 right-0 w-5 bg-slate-900 border-l border-amber-500/50"
           style={{
-            backgroundImage: 'repeating-linear-gradient(-45deg, #d97706, #d97706 10px, #0f172a 10px, #0f172a 20px)',
+            backgroundImage: 'linear-gradient(90deg, #1f1810, #6f5428 50%, #1f1810)',
           }}
         />
       </div>
