@@ -28,12 +28,6 @@
         "description": "Modular motorized chassis drafting with real-time feedback loops via WebSockets.",
         "status": "pending",
         "timeframe": "Q4 2026"
-      },
-      {
-        "title": "LoRa Mesh Network Nodes",
-        "description": "Field testing solar-powered node housings in regional Ghana areas.",
-        "status": "pending",
-        "timeframe": "Q1 2027"
       }
     ]
   },

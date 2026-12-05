@@ -65,7 +65,7 @@ export const WORKSHOP_DATA = {
     title: "Albert Baiden-Amissah",
     placard: "ABOUT DOSSIER",
     role: "Multidisciplinary Systems Engineer & Builder (A3PK Labs)",
-    location: "Tema, Ghana (5.6698° N, 0.0167° W)",
+    location: "Tema, Ghana (studying in Tarkwa)",
     summary: "Systems builder focused on physical microcontrollers, real-time firmware, CAD assemblies, and responsive interfaces. Build. Break. Learn. Repeat.",
     bullets: [
       "Specializing in ESP32 embedded systems, LoRa RF protocols, and FreeRTOS concurrency.",
@@ -207,40 +207,22 @@ export const WORKSHOP_DATA = {
       ]
     },
     {
-      id: "lora-mesh-node",
-      title: "Off-Grid LoRa Telemetry Node",
-      placard: "LORA NODE",
+      id: "sanitary-hub-pro",
+      title: "Sanitary Hub Pro: Smart Vending Machine",
+      placard: "SANITARY HUB PRO",
       status: "finished" as const,
-      summary: "Solar-powered environmental telemetry node with low-power sleep cycles and long-range RF broadcast.",
+      summary: "ESP32 vending controller with keypad entry and fingerprint verification for secure, automated product dispensing.",
       bullets: [
-        "BME280 temperature/humidity sensor telemetry over I2C.",
-        "Ultra-low power sleep states consuming under 15uA in standby.",
-        "Weatherproof 3D printed enclosure with SMA whip antenna mount."
+        "Keypad access plus fingerprint verification before any item is dispensed.",
+        "Web dashboard showing live inventory and system telemetry.",
+        "Designed, wired and programmed end to end."
       ],
-      tags: ["ESP32", "LoRa", "C++", "Solar Telemetry"],
+      tags: ["ESP32", "C++", "Fingerprint Sensor", "Web Dashboard"],
       githubUrl: "https://github.com/Alberick45",
       fullDetails: {
-        overview: "An autonomous outdoor telemetry station that logs temperature, pressure, and humidity readings every 15 minutes before broadcasting packet telemetry to a central gateway node.",
-        componentsList: ["ESP32-PICO-D4", "BME280 Environmental Sensor", "6V 2W Monocrystalline Solar Panel", "CN3065 Solar Charger Board"],
-        schematicNotes: [
-          "Deep sleep cycle uses ESP32 RTC timer wakeup; power rail shut off via AO3401 P-channel MOSFET switch during sleep."
-        ],
-        firmwareHighlights: [
-          "Consumes 12.4 uA in deep sleep mode, enabling indefinite solar-powered operation even during 10 consecutive overcast days."
-        ],
-        challengesSolved: "Fixed I2C lockup bugs caused by power dipping during low battery states by implementing power-good reset voltage monitor."
+        overview: "A smart vending machine for sanitary products. An ESP32 controls the dispensing mechanism and only releases a product after keypad entry and fingerprint verification. A companion web dashboard tracks inventory and telemetry in real time."
       },
-      logEntries: [
-        {
-          id: "lora-log-01",
-          date: "Mar 14, 2025",
-          title: "Log #01: Solar Charger Current Profiling & Deep Sleep",
-          abstract: "Measuring CN3065 MPPT charging efficiency across varying cloud cover states. Optimizing sleep intervals.",
-          content: "Monocrystalline panel output delivered 180mA peak under direct sunlight, replenishing a 2200mAh 18650 Li-Ion cell from 3.4V to 4.15V in 6.5 hours of daylight while deep sleep draws only 12.4uA.",
-          thumbnailType: "battery",
-          tags: ["Solar", "15uA Sleep", "Telemetry"]
-        }
-      ]
+      logEntries: []
     },
     {
       id: "cad-enclosure-v2",
@@ -283,42 +265,30 @@ export const WORKSHOP_DATA = {
 
   inProgressProjects: [
     {
-      id: "edge-ai-vision",
-      title: "Edge AI Camera Node",
-      placard: "EDGE AI (65%)",
+      id: "thoughtholder",
+      title: "ThoughtHolder",
+      placard: "THOUGHTHOLDER v1.2",
       status: "in_progress" as const,
-      progress: "65%",
-      summary: "Low-power microcontroller vision node running local TensorFlow Lite model classification at the edge.",
+      progress: "v1.2.0 released",
+      summary: "A local-first thought holder for Android and Windows. Capture by voice or text in one tap, then sort it, break it into small steps and finish it.",
       bullets: [
-        "ESP32-CAM module interfaced with local quantized neural network.",
-        "Currently optimizing frame buffer DMA transfers to achieve 15 FPS.",
-        "Next step: Soldering custom power regulator PCB and thermal heatsink."
+        "Global Ctrl+Shift+B hotkey and system-tray daemon on Windows; screen-off voice recording on Android.",
+        "Offline SQLite storage, with AES-256-GCM and Argon2id encrypted .thoughtbundle export and import.",
+        "Peer-to-peer sync over BLE and QR pairing (X25519), with no cloud servers and no account."
       ],
-      tags: ["ESP32-CAM", "TensorFlow Lite", "C++"],
-      githubUrl: "https://github.com/Alberick45",
+      tags: ["Flutter", "Dart", "SQLite", "Android", "Windows", "Local-First"],
+      githubUrl: "https://github.com/Alberick45/Thoughtholder",
       fullDetails: {
-        overview: "An edge intelligence visual sensor capable of detecting objects locally without streaming raw video over the network.",
-        componentsList: ["ESP32-CAM (OV2640 Sensor)", "2MB PSRAM Chip", "TF-Lite Micro C++ Library", "Custom LM2596 Power Regulator"],
-        schematicNotes: [
-          "PSRAM operating on SPI Bus at 80MHz",
-          "OV2640 DVP parallel camera interface pins 4, 5, 18, 19, 21, 22, 23, 25, 36, 39"
-        ],
+        overview: "ThoughtHolder removes the friction between having an idea and holding it. Raw thoughts land in an unsorted inbox, then move through a core loop of Capture, Sort, Make it doable, Focus and Done. Brain games and Task Sprint act as a reward loop for finishing real tasks.",
+        componentsList: ["Flutter 3 / Dart", "SQLite with migrations and undo snapshots", "Native Windows C++ runner (tray, mutex, hotkey)", "Android foreground audio service"],
         firmwareHighlights: [
-          "Quantized MobileNet model compressed to 280KB flatbuffer stored in ESP32 flash memory."
+          "Encrypted .thoughtbundle backups: AES-256-GCM with Argon2id key derivation.",
+          "Device-to-device sync using a BLE QuickLink protocol and X25519 key-exchange pairing.",
+          "126+ unit and widget tests."
         ],
-        challengesSolved: "Reduced frame capture stuttering by routing DMA buffers directly into PSRAM memory banks."
+        challengesSolved: "Keeping capture instant on both platforms: a single-instance window with a global hotkey on Windows, and uninterrupted recording with the screen off on Android."
       },
-      logEntries: [
-        {
-          id: "edge-log-01",
-          date: "Aug 02, 2025",
-          title: "Log #01: Frame Buffer DMA Transfer Optimization",
-          abstract: "Configuring OV2640 camera parallel DVP interface to pipe frames directly into 2MB PSRAM memory banks.",
-          content: "Achieved 14.8 FPS at 320x240 grayscale resolution by enabling dual frame buffer ping-pong DMA transfers in FreeRTOS memory allocation.",
-          thumbnailType: "vision",
-          tags: ["ESP32-CAM", "DMA", "TF-Lite"]
-        }
-      ]
+      logEntries: []
     },
     {
       id: "smart-bench-power",
@@ -557,17 +527,17 @@ export const WORKSHOP_DATA = {
   roadmap: [
     {
       id: "rm-1",
-      quarter: "Q1 2026",
-      title: "Wireless LoRa Mesh Fleet",
+      quarter: "2025",
+      title: "Sanitary Hub Pro",
       status: "completed" as const,
-      description: "Deploy 3 solar-powered LoRa telemetry nodes across local grid test area."
+      description: "Fingerprint-secured ESP32 vending controller with a live inventory dashboard."
     },
     {
       id: "rm-2",
-      quarter: "Q2 2026",
-      title: "Edge Vision AI Firmware",
+      quarter: "Now",
+      title: "ThoughtHolder",
       status: "in_progress" as const,
-      description: "Optimize ESP32-CAM local neural classification model to 15 FPS DMA transfer speed."
+      description: "Building the ThoughtHolder app."
     },
     {
       id: "rm-3",
@@ -583,8 +553,8 @@ export const WORKSHOP_DATA = {
     placard: "TERMINAL.EXE",
     email: "albertbaidenamissah@proton.me",
     phone: "+233 20 850 6317",
-    location: "Tema, Ghana (5.6698° N, 0.0167° W)",
-    github: "https://github.com/albertbaiden",
+    location: "Tema, Ghana (studying in Tarkwa)",
+    github: "https://github.com/Alberick45",
     linkedin: "https://linkedin.com/in/albert-baiden-amissah",
     summary: "Direct comms station. Walk up to send an inquiry or query capability commands via `/help`.",
     bullets: [

@@ -265,7 +265,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
                 </div>
                 <div>
                   <h4 className="font-mono-tech font-bold text-xs text-white uppercase">03. Grid Coordinates</h4>
-                  <p className="text-slate-300 text-sm mt-1">Tema, Ghana (5.6698° N, 0.0167° W)</p>
+                  <p className="text-slate-300 text-sm mt-1">Tema, Ghana (studying in Tarkwa)</p>
                 </div>
               </div>
 
@@ -285,7 +285,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
                   <Linkedin size={18} />
                 </a>
                 <a
-                  href="https://github.com/albertbaiden"
+                  href="https://github.com/Alberick45"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-3 bg-slate-900 hover:bg-slate-800 border border-sky-950 hover:border-sky-400/30 rounded-lg text-sky-400 transition-colors"

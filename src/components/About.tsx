@@ -252,8 +252,8 @@ const About: React.FC<AboutProps> = ({ onOpenModal }) => {
 
                 <div className="space-y-3 font-mono-tech text-[10px]">
                   <div className="flex items-start justify-between border-b border-sky-950/40 pb-2">
-                    <span className="text-slate-400">1. Edge AI Hardware</span>
-                    <span className="text-amber-400 font-semibold">TENSORFLOW_LITE</span>
+                    <span className="text-slate-400">1. Embedded Hardware</span>
+                    <span className="text-amber-400 font-semibold">ESP32</span>
                   </div>
                   <div className="flex items-start justify-between border-b border-sky-950/40 pb-2">
                     <span className="text-slate-400">2. Real-Time Kernels</span>

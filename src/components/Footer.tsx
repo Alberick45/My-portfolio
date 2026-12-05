@@ -50,7 +50,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
             </p>
             <div className="flex space-x-3 pt-1">
               <a
-                href="https://github.com/albertbaiden"
+                href="https://github.com/Alberick45"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 bg-slate-900/90 border border-sky-950 hover:border-sky-400/40 text-slate-400 hover:text-sky-300 rounded-lg transition-colors"
@@ -113,7 +113,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
                 // TELEMETRY
               </h3>
               <ul className="space-y-1.5 text-slate-400 font-sans text-xs">
-                <li className="font-mono-tech text-[11px] text-sky-300">LOC: Tema, Ghana (5.6698° N)</li>
+                <li className="font-mono-tech text-[11px] text-sky-300">LOC: Tema, Ghana · Tarkwa (school)</li>
                 <li className="font-mono-tech text-[10px] break-all text-slate-400">albertbaidenamissah@proton.me</li>
                 <li className="font-mono-tech text-[11px] text-slate-400">+233 20 850 6317</li>
               </ul>
