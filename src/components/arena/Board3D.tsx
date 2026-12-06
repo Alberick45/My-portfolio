@@ -384,6 +384,8 @@ const Board3D: React.FC<Props> = ({ level, step, angle, vehicle }) => {
       const counts: Record<string, number> = {};
       s.items.forEach((it, i) => {
         const o = itemObjs[i];
+        // After a level switch the step can briefly belong to the previous level.
+        if (!o) return;
         if (it[2] === 0) {
           o.visible = true;
           o.position.set(it[0] + 0.5, 0, it[1] + 0.5);

@@ -188,8 +188,11 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
     return idle.steps[0];
   }, [level]);
 
-  const step = result ? result.steps[Math.min(stepIdx, result.steps.length - 1)] : startStep;
-  const angle = result ? angles[Math.min(stepIdx, angles.length - 1)] : startStep.d * 90;
+  // A finished run belongs to the level it was run on. For one render after a level switch the old
+  // result is still in state, so only use it when its shape matches the current level.
+  const fits = !!result && result.steps[0]?.items.length === startStep.items.length && (result.steps[0]?.crates?.length ?? 0) === (startStep.crates?.length ?? 0);
+  const step = result && fits ? result.steps[Math.min(stepIdx, result.steps.length - 1)] : startStep;
+  const angle = result && fits ? angles[Math.min(stepIdx, angles.length - 1)] : startStep.d * 90;
 
   useEffect(() => {
     if (!playing || !result) return;
