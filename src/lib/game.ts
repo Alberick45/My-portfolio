@@ -42,12 +42,12 @@ export async function fetchBoard(levelId: string): Promise<BoardData | null> {
   }
 }
 
-export async function submitRun(levelId: string, nickname: string, program: Node[], vehicle: Vehicle): Promise<SubmitResult> {
+export async function submitRun(levelId: string, nickname: string, program: Node[], vehicle: Vehicle, source?: { lang: 'python' | 'c'; code: string }): Promise<SubmitResult> {
   try {
     const r = await fetch('/api/game', {
       method: 'POST',
       headers: adminHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ level: levelId, nickname, program, vehicle }),
+      body: JSON.stringify({ level: levelId, nickname, program, vehicle, ...(source || {}) }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return { solved: false, saved: false, detail: j.detail || `Server said ${r.status}` };

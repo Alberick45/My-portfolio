@@ -6,6 +6,7 @@
 //      RESEND_API_KEY + ALERT_EMAIL (optional, for the "someone beat you" email).
 import crypto from 'crypto';
 import { getLevel } from '../shared/game/levels.js';
+import { parseProgram } from '../shared/game/lang.js';
 import { simulate, validateProgram, decodeScore, normalizeVehicle, totalOf } from '../shared/game/engine.js';
 import { safeEqual } from './_auth.js';
 
@@ -107,10 +108,17 @@ export default async function handler(req, res) {
 
   if (req.method !== 'POST') return res.status(405).json({ detail: 'Method not allowed' });
 
-  const { level: levelId, nickname, program } = req.body || {};
+  const { level: levelId, nickname, lang, code } = req.body || {};
+  let { program } = req.body || {};
   const vehicle = normalizeVehicle(req.body?.vehicle);
   const level = getLevel(String(levelId));
   if (!level) return res.status(400).json({ detail: 'Unknown level' });
+  if (lang) {
+    // Python / C submissions are translated into blocks here, on the server, from the source text.
+    const parsed = parseProgram(String(lang), code);
+    if (parsed.error) return res.status(400).json({ detail: `Line ${parsed.error.line}: ${parsed.error.message}` });
+    program = parsed.program;
+  }
   const bad = validateProgram(program, vehicle);
   if (bad) return res.status(400).json({ detail: bad });
 
@@ -154,7 +162,7 @@ export default async function handler(req, res) {
     const improved = prev === null || result.score < Number(prev);
     if (improved) {
       await cmd(c, ['ZADD', key, result.score, nick]);
-      const json = JSON.stringify({ program, vehicle });
+      const json = JSON.stringify({ program, vehicle, lang: lang || 'blocks', code: lang ? code : undefined });
       if (json.length <= 20000) await cmd(c, ['HSET', `game:prog:${level.id}`, nick, json]);
     }
     const rank = (await cmd(c, ['ZRANK', key, nick])) + 1;

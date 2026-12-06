@@ -13,6 +13,8 @@ const hasWebGL = () => {
 };
 import BlockEditor, { stripIds } from './BlockEditor';
 import { toC, toPython } from './codegen';
+import CodeEditor from './CodeEditor';
+import { parseProgram } from '../../../shared/game/lang';
 import { getLevel } from '../../../shared/game/levels';
 import { BLOCK_WEIGHT, countBlocks, formatTime, neededParts, partsCost, simulate, totalOf, validateProgram, type Node, type SimResult, type Vehicle } from '../../../shared/game/engine';
 import LevelPicker, { nextId } from './LevelPicker';
@@ -21,6 +23,7 @@ import { fetchBoard, removeEntry, submitRun, type BoardData, type SubmitResult }
 
 const NICK_KEY = 'arena_nick';
 const LEVEL_KEY = 'arena_level';
+const CODE_KEY = 'arena_code_v1';
 const DONE_KEY = 'arena_done_v1';
 const VEHICLE_KEY = 'arena_vehicle_v1';
 const DEFAULT_VEHICLE: Vehicle = { gripper: false, plow: false, sensor: false, turbo: false };
@@ -71,7 +74,9 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   const [programs, setPrograms] = useState<Record<string, Node[]>>(loadPrograms);
   const program = programs[level.id] || [];
   const [target, setTarget] = useState('root');
-  const [tab, setTab] = useState<'blocks' | 'python' | 'c'>('blocks');
+  const [tab, setTab] = useState<'blocks' | 'python' | 'c'>(() => (localStorage.getItem('arena_tab') as 'blocks' | 'python' | 'c') || 'blocks');
+  const [codes, setCodes] = useState<Record<string, { python?: string; c?: string }>>(() => loadJson(CODE_KEY, {}));
+  useEffect(() => localStorage.setItem('arena_tab', tab), [tab]);
 
   const [result, setResult] = useState<SimResult | null>(null);
   const [stepIdx, setStepIdx] = useState(0);
@@ -115,6 +120,28 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
     setBoard(null);
     loadBoard();
   }, [level, loadBoard]);
+
+  const text = tab === 'blocks' ? '' : codes[levelId]?.[tab] ?? '';
+  const parsed = useMemo(() => (tab === 'blocks' ? null : parseProgram(tab, text)), [tab, text]);
+  const parseError = parsed && parsed.error ? parsed.error : null;
+  const activeProgram: Node[] = tab === 'blocks' ? stripIds(program) : parsed && parsed.program ? parsed.program : [];
+
+  const setText = (v: string) => {
+    if (tab === 'blocks') return;
+    const next = { ...codes, [levelId]: { ...codes[levelId], [tab]: v } };
+    setCodes(next);
+    localStorage.setItem(CODE_KEY, JSON.stringify(next));
+    setResult(null);
+    setStepIdx(0);
+    setPlaying(false);
+    setFinished(false);
+    setSubmitted(null);
+    setError('');
+  };
+  const fillFromBlocks = () => {
+    if (tab === 'blocks') return;
+    setText(tab === 'python' ? toPython(stripIds(program)) : toC(stripIds(program)));
+  };
 
   const setProgram = (p: Node[]) => {
     const next = { ...programs, [level.id]: p };
@@ -171,12 +198,13 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   }, [playing, result, speed]);
 
   const run = () => {
-    const bad = validateProgram(stripIds(program), vehicle);
+    if (parseError) return setError(`Line ${parseError.line}: ${parseError.message}`);
+    const bad = validateProgram(activeProgram, vehicle);
     if (bad) return setError(bad);
-    if (program.length === 0) return setError('Add some blocks first.');
+    if (activeProgram.length === 0) return setError(tab === 'blocks' ? 'Add some blocks first.' : 'Write some code first.');
     setError('');
     setSubmitted(null);
-    const r = simulate(level, stripIds(program), vehicle);
+    const r = simulate(level, activeProgram, vehicle);
     setResult(r);
     setStepIdx(0);
     setFinished(false);
@@ -196,7 +224,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
     if (!result?.solved) return;
     setSubmitting(true);
     if (!isAdmin) localStorage.setItem(NICK_KEY, nick.trim());
-    const res = await submitRun(level.id, nick, stripIds(program), vehicle);
+    const res = await submitRun(level.id, nick, activeProgram, vehicle, tab === 'blocks' ? undefined : { lang: tab, code: text });
     setSubmitted(res);
     setSubmitting(false);
     loadBoard();
@@ -206,10 +234,9 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   const beatsRecord = !!(result?.solved && record && result.score < record.score);
   const elapsed = (step.t / 10).toFixed(1);
 
-  const code = tab === 'python' ? toPython(stripIds(program)) : tab === 'c' ? toC(stripIds(program)) : '';
 
   const total = result ? totalOf(result) / 10 : null;
-  const live = (step.t + BLOCK_WEIGHT * countBlocks(program) + partsCost(vehicle)) / 10;
+  const live = (step.t + BLOCK_WEIGHT * countBlocks(activeProgram) + partsCost(vehicle)) / 10;
   useEffect(() => {
     if (!(finished && result?.solved)) return;
     const t = totalOf(result);
@@ -370,15 +397,13 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
                   </button>
                 ))}
                 <span className="ml-auto hidden text-xs text-[#ece8df]/40 sm:inline">
-                  {tab === 'blocks' ? '' : 'Read-only for now'}
+                  {tab === 'blocks' ? '' : 'Same scoring as blocks'}
                 </span>
               </div>
               {tab === 'blocks' ? (
                 <BlockEditor program={program} onChange={setProgram} target={target} onTarget={setTarget} disabled={playing} vehicle={vehicle} />
               ) : (
-                <pre className="max-h-[420px] overflow-auto rounded-md border border-white/10 bg-[#121316] p-3 font-mono text-[12px] leading-relaxed text-[#ece8df]/90">
-                  <code>{code || '# add blocks to see the code'}</code>
-                </pre>
+                <CodeEditor lang={tab} value={text} onChange={setText} error={parseError} blocks={countBlocks(activeProgram)} disabled={playing} onFromBlocks={fillFromBlocks} />
               )}
             </div>
 
@@ -429,7 +454,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
           <div className="min-w-0 flex-1 text-xs leading-tight text-[#ece8df]/60">
             <p className="text-sm font-semibold text-[#ece8df]">{status}</p>
             <p className="truncate">
-              {elapsed}s · {countBlocks(program)} blocks · score {live.toFixed(1)}
+              {elapsed}s · {countBlocks(activeProgram)} blocks · score {live.toFixed(1)}
             </p>
           </div>
           <button
