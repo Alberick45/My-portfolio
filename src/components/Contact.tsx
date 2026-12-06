@@ -160,7 +160,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
                       id="subject"
                       value={formData.subject}
                       onChange={handleChange}
-                      placeholder="e.g. LoRa Project Collaboration query"
+                      placeholder="e.g. Internship opportunity"
                       className="w-full px-4 py-2.5 rounded-lg border border-sky-950 bg-slate-950 text-white focus:outline-none focus:border-sky-400 font-sans"
                       required
                       disabled={status === 'sending'}

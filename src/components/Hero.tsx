@@ -197,7 +197,7 @@ const Hero: React.FC<HeroProps> = ({ onExploreWorkshop }) => {
           </div>
 
           <p className="text-slate-300 text-base md:text-lg leading-relaxed max-w-xl font-sans">
-            Welcome to the laboratory. This space showcases real-world systems, CAD blueprints, custom firmware iterations, and failed prototypes.
+            Welcome to the laboratory. This space showcases real-world systems, CAD designs, firmware, and the lessons from building them.
             Explore engineering thinking behind autonomous designs and custom-built IoT nodes.
           </p>
 

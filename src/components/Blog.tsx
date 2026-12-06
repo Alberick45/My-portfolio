@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { adminHeaders, adminLogin, adminLogout } from '../lib/adminAuth';
-import { Calendar, Clock, ArrowRight, Plus, X, Trash2, Edit2, Lock, Key } from 'lucide-react';
+import { Calendar, Clock, ArrowRight, ArrowLeft, Plus, X, Trash2, Edit2, Lock, Key, Search, Link2, Check } from 'lucide-react';
 import { SocialShareBar } from './3d/WorkshopModal';
+import { Markdown, readTimeLabel, wordCount } from '../lib/markdown';
 
 interface BlogPost {
   id: string;
@@ -13,6 +14,7 @@ interface BlogPost {
   category: string;
   categoryColor: string;
   gradient: string;
+  draft?: boolean;
 }
 
 const DEFAULT_POSTS: BlogPost[] = [
@@ -78,119 +80,9 @@ const getCategoryTheme = (cat: string) => {
   return BACKUP_THEMES[idx];
 };
 
-const parseInlineStyles = (text: string) => {
-  // Basic inline bold **text** parsing
-  const parts = text.split(/(\*\*.*?\*\*)/);
-  return parts.flatMap((part, i) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
-      return [<strong key={`b-${i}`} className="text-white font-bold">{part.slice(2, -2)}</strong>];
-    }
-    // Basic inline italic *text* parsing
-    const subParts = part.split(/(\*.*?\*)/);
-    return subParts.map((subPart, j) => {
-      if (subPart.startsWith('*') && subPart.endsWith('*')) {
-        return <em key={`i-${i}-${j}`} className="text-sky-300 italic">{subPart.slice(1, -1)}</em>;
-      }
-      return subPart;
-    });
-  });
-};
-
-const renderFormattedContent = (content: string) => {
-  const lines = content.split('\n');
-  return lines.map((line, idx) => {
-    const trimmed = line.trim();
-
-    // Empty lines
-    if (trimmed === '') {
-      return <div key={`empty-${idx}`} className="h-3" />;
-    }
-
-    // Video tag match: e.g., ![video](url)
-    const videoRegex = /!\[video\]\((.*?)\)/i;
-    const videoMatch = trimmed.match(videoRegex);
-    if (videoMatch) {
-      const videoUrl = videoMatch[1];
-      return (
-        <div key={`vid-${idx}`} className="my-6 rounded-xl overflow-hidden border border-sky-500/20 bg-slate-950 p-2 shadow-2xl">
-          <video src={videoUrl} controls className="w-full rounded-lg max-h-[400px] object-contain bg-black" />
-        </div>
-      );
-    }
-
-    // Image tag match: e.g., ![alt](url)
-    const imageRegex = /!\[(.*?)\]\((.*?)\)/;
-    const imageMatch = trimmed.match(imageRegex);
-    if (imageMatch) {
-      const altText = imageMatch[1];
-      const imageUrl = imageMatch[2];
-      
-      // Check if it's actually a video url
-      const isVideo = /\.(mp4|webm|ogg|mov)$/i.test(imageUrl) || altText.toLowerCase() === 'video';
-      if (isVideo) {
-        return (
-          <div key={`vid-img-${idx}`} className="my-6 rounded-xl overflow-hidden border border-sky-500/20 bg-slate-950 p-2 shadow-2xl">
-            <video src={imageUrl} controls className="w-full rounded-lg max-h-[400px] object-contain bg-black" />
-          </div>
-        );
-      }
-
-      return (
-        <div key={`img-${idx}`} className="my-6 rounded-xl overflow-hidden border border-sky-500/20 bg-slate-950 p-2 shadow-2xl">
-          <img src={imageUrl} alt={altText} className="w-full rounded-lg max-h-[500px] object-cover bg-slate-900 mx-auto" />
-          {altText && <p className="text-[10px] text-slate-500 font-mono-tech mt-2 text-center">// {altText}</p>}
-        </div>
-      );
-    }
-
-    // Headings
-    if (trimmed.startsWith('### ')) {
-      return <h4 key={`h3-${idx}`} className="text-xs font-bold text-sky-400 mt-6 mb-2 font-mono-tech uppercase tracking-wider">{trimmed.slice(4)}</h4>;
-    }
-    if (trimmed.startsWith('## ')) {
-      return <h3 key={`h2-${idx}`} className="text-sm font-bold text-white mt-6 mb-2 font-sans border-b border-sky-950/20 pb-1">{trimmed.slice(3)}</h3>;
-    }
-    if (trimmed.startsWith('# ')) {
-      return <h2 key={`h1-${idx}`} className="text-base font-bold text-white mt-8 mb-3 font-sans border-b border-sky-950/50 pb-2">{trimmed.slice(2)}</h2>;
-    }
-
-    // Lists
-    if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-      return (
-        <ul key={`ul-${idx}`} className="list-disc pl-5 my-1 text-slate-300">
-          <li className="font-sans text-xs leading-relaxed">{parseInlineStyles(trimmed.slice(2))}</li>
-        </ul>
-      );
-    }
-
-    // Numbered lists
-    const numListMatch = trimmed.match(/^(\d+)\.\s(.*)/);
-    if (numListMatch) {
-      const num = numListMatch[1];
-      const rest = numListMatch[2];
-      return (
-        <ol key={`ol-${idx}`} className="list-decimal pl-5 my-1 text-slate-300">
-          <li value={num} className="font-sans text-xs leading-relaxed">{parseInlineStyles(rest)}</li>
-        </ol>
-      );
-    }
-
-    // Blockquotes
-    if (trimmed.startsWith('> ')) {
-      return (
-        <blockquote key={`quote-${idx}`} className="border-l-2 border-sky-500/40 pl-4 py-1 italic my-4 text-slate-400 font-sans text-xs">
-          {parseInlineStyles(trimmed.slice(2))}
-        </blockquote>
-      );
-    }
-
-    // Normal paragraph
-    return (
-      <p key={`p-${idx}`} className="text-slate-300 text-xs leading-relaxed mb-3 font-sans">
-        {parseInlineStyles(line)}
-      </p>
-    );
-  });
+const postTime = (d: string): number => {
+  const t = Date.parse(d);
+  return Number.isNaN(t) ? 0 : t;
 };
 
 interface BlogProps {
@@ -202,6 +94,12 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
+  const [query, setQuery] = useState('');
+  const [activeCat, setActiveCat] = useState('All');
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [isDraft, setIsDraft] = useState(false);
+  const readerRef = useRef<HTMLDivElement>(null);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -411,13 +309,16 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
 
     // Async push to serverless function (commits directly to GitHub)
     try {
-      await fetch("/api/posts", {
+      const res = await fetch("/api/posts", {
         method: "POST",
         headers: adminHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ posts: updatedPosts }),
       });
+      if (res.status === 401) alert("Not published: your admin session expired. Sign in again (terminal: sudo).");
+      else if (!res.ok) alert("Not published: the server rejected the update (" + res.status + "). Your change is only saved in this browser.");
     } catch (err) {
       console.error("Failed to persist posts to backend:", err);
+      alert("Not published: could not reach the server. Your change is only saved in this browser.");
     }
   };
 
@@ -435,6 +336,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
     setExcerpt('');
     setContent('');
     setReadTime('5 min read');
+    setIsDraft(false);
     setIsModalOpen(true);
     setShowAddCategoryInput(false);
     setNewCategoryInput('');
@@ -448,6 +350,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
     setExcerpt(post.excerpt);
     setContent(post.content);
     setReadTime(post.readTime);
+    setIsDraft(!!post.draft);
     setIsModalOpen(true);
     setShowAddCategoryInput(false);
     setNewCategoryInput('');
@@ -505,7 +408,8 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
             category,
             categoryColor: theme.categoryColor,
             gradient: theme.gradient,
-            readTime
+            readTime: readTimeLabel(content),
+            draft: isDraft
           };
         }
         return p;
@@ -523,10 +427,11 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
           month: 'long',
           day: 'numeric'
         }),
-        readTime,
+        readTime: readTimeLabel(content),
         category,
         categoryColor: theme.categoryColor,
-        gradient: theme.gradient
+        gradient: theme.gradient,
+        draft: isDraft
       };
       const updated = [newPost, ...posts];
       savePostsToStorage(updated);
@@ -552,6 +457,67 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
     }
   };
 
+  const isAdmin = isAdminLoggedIn;
+  const sorted = [...posts]
+    .filter((p) => isAdmin || !p.draft)
+    .sort((x, y) => postTime(y.date) - postTime(x.date));
+  const catList = ['All', ...Array.from(new Set(sorted.map((p) => p.category)))];
+  const q = query.trim().toLowerCase();
+  const filtered = sorted.filter(
+    (p) =>
+      (activeCat === 'All' || p.category === activeCat) &&
+      (!q || (p.title + ' ' + p.excerpt + ' ' + p.content).toLowerCase().includes(q))
+  );
+  const shown = teaser ? sorted.slice(0, 2) : filtered;
+  const selIndex = selectedPost ? sorted.findIndex((p) => p.id === selectedPost.id) : -1;
+  const newer = selIndex > 0 ? sorted[selIndex - 1] : null;
+  const older = selIndex >= 0 && selIndex < sorted.length - 1 ? sorted[selIndex + 1] : null;
+
+  const openPost = (post: BlogPost) => {
+    setSelectedPost(post);
+    setProgress(0);
+    const url = new URL(window.location.href);
+    url.searchParams.set('post', post.id);
+    window.history.replaceState({}, '', url.toString());
+  };
+  const closePost = () => {
+    setSelectedPost(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('post');
+    window.history.replaceState({}, '', url.toString());
+  };
+  const copyPostLink = async (post: BlogPost) => {
+    const url = new URL(window.location.origin + '/journal');
+    url.searchParams.set('post', post.id);
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1800);
+    } catch { /* clipboard unavailable */ }
+  };
+
+  // Deep link: /journal?post=<id> opens that entry once posts have loaded.
+  useEffect(() => {
+    if (posts.length === 0 || selectedPost) return;
+    const id = new URLSearchParams(window.location.search).get('post');
+    const hit = id ? posts.find((p) => p.id === id && (!p.draft || isAdminLoggedIn)) : null;
+    if (hit) setSelectedPost(hit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [posts]);
+
+  // Esc closes, arrows move between entries.
+  useEffect(() => {
+    if (!selectedPost) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closePost();
+      if (e.key === 'ArrowLeft' && newer) openPost(newer);
+      if (e.key === 'ArrowRight' && older) openPost(older);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPost, newer, older]);
+
   return (
     <section id="journal" className={`py-20 bg-blueprint-grid bg-[#090d16] border-t border-sky-950/40 relative ${!teaser ? 'pt-28' : ''}`}>
       <div className="absolute inset-0 bg-dot-grid opacity-30 pointer-events-none"></div>
@@ -565,7 +531,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
               className="inline-flex items-center text-xs uppercase tracking-wide text-sky-400 hover:text-white transition-colors"
             >
               <ArrowRight size={14} className="mr-2 rotate-180" />
-              Back to Workshop
+              Back to portfolio
             </a>
             {hasCredentials && (
               <button 
@@ -629,12 +595,42 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
           )}
         </div>
         
+        {!teaser && (
+          <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between font-mono-tech">
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by category">
+              {catList.map((c) => (
+                <button
+                  key={c}
+                  role="tab"
+                  aria-selected={activeCat === c}
+                  onClick={() => setActiveCat(c)}
+                  className={`rounded-full border px-3 py-1 text-[11px] uppercase tracking-wide transition-colors ${
+                    activeCat === c ? 'border-sky-400 bg-sky-500/20 text-sky-200' : 'border-sky-950 text-slate-400 hover:text-sky-300'
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+            <label className="relative block md:w-64">
+              <span className="sr-only">Search the journal</span>
+              <Search size={13} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search entries…"
+                className="w-full rounded-lg border border-sky-950 bg-slate-950 py-2 pl-8 pr-3 text-xs text-white focus:border-sky-400 focus:outline-none"
+              />
+            </label>
+          </div>
+        )}
+
         {/* Posts Grid */}
         <div className={`grid grid-cols-1 ${teaser ? 'md:grid-cols-2 max-w-4xl mx-auto' : 'md:grid-cols-3'} gap-8 ${isAdminLoggedIn ? 'pt-20' : ''}`}>
-          {(teaser ? posts.slice(0, 2) : posts).map((post) => (
+          {shown.map((post) => (
             <div 
               key={post.id} 
-              onClick={() => setSelectedPost(post)}
+              onClick={() => openPost(post)}
               className="group panel-workshop p-6 rounded-xl border-sky-500/10 hover:border-sky-400/40 transition-all duration-300 hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between"
             >
               <div className="space-y-4">
@@ -642,6 +638,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
                   <span className="font-mono-tech text-[10px] text-sky-400 bg-sky-950/40 border border-sky-900/50 px-2 py-0.5 rounded uppercase">
                     {post.category}
                   </span>
+                  {post.draft && <span className="font-mono-tech text-[10px] text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded">DRAFT</span>}
                   {isAdminLoggedIn && (
                     <div className="flex gap-1 text-slate-800" onClick={(e) => e.stopPropagation()}>
                       <button
@@ -685,6 +682,10 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
           ))}
         </div>
         
+        {!teaser && posts.length > 0 && filtered.length === 0 && (
+          <p className="py-10 text-center font-mono-tech text-xs text-slate-500">No entries match. Try a different search or category.</p>
+        )}
+
         {posts.length === 0 && (
           <div className="text-center py-12 bg-slate-950/50 rounded-xl border border-dashed border-sky-950/30 font-mono-tech text-xs text-slate-500">
             <p className="mb-2">No journal logs available.{!teaser && " Double-click header to enter admin mode and write one!"}</p>
@@ -703,29 +704,18 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
             </a>
           </div>
         )}
-        {/* Subscribe Section */}
         {!teaser && (
-          <div className="mt-16 bg-slate-900/40 border border-sky-950/60 rounded-xl p-8">
-            <div className="text-center max-w-2xl mx-auto">
-              <h3 className="text-2xl font-bold text-white mb-4">// SUBSCRIBE_TELEMETRY.sys</h3>
-              <p className="text-slate-400 mb-6">
-                Receive detailed logs of new firmware releases, prototype failures, and diagnostic logs directly in your mailbox.
-              </p>
-              <form className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto font-mono-tech text-xs">
-                <input 
-                  type="email" 
-                  placeholder="COMMS_ADDRESS@DOMAIN.COM" 
-                  className="flex-1 px-4 py-3 rounded-lg border border-sky-950 bg-slate-950 text-white focus:outline-none focus:border-sky-400 font-sans"
-                  required
-                />
-                <button 
-                  type="submit" 
-                  className="bg-sky-500 hover:bg-sky-400 text-slate-950 px-6 py-3 rounded-lg font-bold uppercase transition-colors"
-                >
-                  Establish Link
-                </button>
-              </form>
-            </div>
+          <div className="mt-16 rounded-xl border border-sky-950/60 bg-slate-900/40 p-8 text-center">
+            <h3 className="mb-2 text-xl font-bold text-white">Got a thought on one of these?</h3>
+            <p className="mx-auto mb-5 max-w-xl text-sm text-slate-400">
+              I read every message. Tell me what I got wrong, or what you would build differently.
+            </p>
+            <a
+              href="mailto:albertbaidenamissah@proton.me"
+              className="inline-block rounded-lg bg-sky-500 px-5 py-2.5 font-mono-tech text-xs font-bold uppercase text-slate-950 hover:bg-sky-400"
+            >
+              Email Albert
+            </a>
           </div>
         )}
       </div>
@@ -834,7 +824,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
                   type="text" 
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. ESP32 LoRa Packet Tests in Rain"
+                  placeholder="e.g. Getting the fingerprint sensor working"
                   className="w-full px-4 py-2.5 rounded-lg border border-sky-950 bg-slate-950 text-white focus:outline-none focus:border-sky-400 font-sans"
                   required
                 />
@@ -884,15 +874,12 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
                 </div>
 
                 <div>
-                  <label className="block text-slate-400 mb-1.5 uppercase">// Read Estimation</label>
-                  <input 
-                    type="text" 
-                    value={readTime}
-                    onChange={(e) => setReadTime(e.target.value)}
-                    placeholder="e.g. 5 min read"
-                    className="w-full px-4 py-2.5 rounded-lg border border-sky-950 bg-slate-950 text-white focus:outline-none focus:border-sky-400"
-                    required
-                  />
+                  <label className="block text-slate-400 mb-1.5 uppercase">// Status</label>
+                  <label className="flex items-center gap-2 rounded-lg border border-sky-950 bg-slate-950 px-4 py-2.5 text-white">
+                    <input type="checkbox" checked={isDraft} onChange={(e) => setIsDraft(e.target.checked)} />
+                    Draft (hidden from visitors)
+                  </label>
+                  <p className="mt-1 text-[10px] text-slate-500">{wordCount(content)} words · {readTimeLabel(content)} (auto)</p>
                 </div>
               </div>
 
@@ -937,6 +924,12 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
                   className="w-full px-4 py-2.5 rounded-lg border border-sky-950 bg-slate-950 text-white focus:outline-none focus:border-sky-400 font-sans"
                   required
                 ></textarea>
+                <details className="mt-3 rounded-lg border border-sky-950 bg-slate-950/60">
+                  <summary className="cursor-pointer px-3 py-2 text-[11px] uppercase text-sky-400">Live preview</summary>
+                  <div className="max-h-72 overflow-y-auto border-t border-sky-950 p-4 font-sans text-sm">
+                    <Markdown source={content || '*Nothing to preview yet.*'} />
+                  </div>
+                </details>
               </div>
 
               <div className="flex justify-end space-x-3 pt-4 border-t border-sky-950/60">
@@ -959,44 +952,78 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
         </div>
       )}
 
-      {/* modal - Read Full Post */}
+      {/* Reader */}
       {selectedPost && (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="panel-workshop rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-sky-500/20 animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-sky-950/60 flex justify-between items-center bg-slate-900 rounded-t-2xl">
-              <span className="font-mono-tech text-[10px] text-sky-400 bg-sky-950/40 border border-sky-900/50 px-2.5 py-1 rounded uppercase">
-                {selectedPost.category}
-              </span>
-              <button 
-                onClick={() => setSelectedPost(null)}
-                className="text-slate-400 hover:text-white p-1 bg-slate-950 border border-sky-950 rounded-lg transition-colors"
-              >
-                <X size={14} />
-              </button>
+        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm" onClick={closePost}>
+          <div
+            ref={readerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedPost.title}
+            onClick={(e) => e.stopPropagation()}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const max = el.scrollHeight - el.clientHeight;
+              setProgress(max > 0 ? el.scrollTop / max : 0);
+            }}
+            className="absolute inset-x-0 bottom-0 top-0 mx-auto max-w-3xl overflow-y-auto border-x border-sky-950/70 bg-[#0a0f1a] shadow-2xl md:top-4 md:bottom-4 md:rounded-2xl md:border"
+          >
+            <div className="sticky top-0 z-10 bg-[#0a0f1a]/95 backdrop-blur">
+              <div className="h-0.5 bg-sky-950">
+                <div className="h-full bg-sky-400 transition-[width] duration-100" style={{ width: `${Math.round(progress * 100)}%` }} />
+              </div>
+              <div className="flex items-center justify-between px-5 py-3">
+                <span className="rounded border border-sky-900/50 bg-sky-950/40 px-2.5 py-1 font-mono-tech text-[10px] uppercase text-sky-400">
+                  {selectedPost.category}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => copyPostLink(selectedPost)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-950 px-2.5 py-1.5 font-mono-tech text-[10px] uppercase text-slate-300 hover:text-white"
+                  >
+                    {copiedLink ? <Check size={12} /> : <Link2 size={12} />} {copiedLink ? 'Copied' : 'Copy link'}
+                  </button>
+                  <button onClick={closePost} aria-label="Close entry" className="rounded-lg border border-sky-950 bg-slate-950 p-1.5 text-slate-400 hover:text-white">
+                    <X size={14} />
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div className="p-6 md:p-8 space-y-4">
-              <div className="flex items-center text-slate-500 font-mono-tech text-[10px]">
-                <Calendar size={12} className="mr-1.5" />
-                LOGGED_ON: {selectedPost.date} | ESTIMATED_DECRYPT: {selectedPost.readTime}
+            <article className="px-5 pb-8 pt-4 md:px-10">
+              <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono-tech text-[11px] text-slate-500">
+                <span className="inline-flex items-center"><Calendar size={12} className="mr-1.5" />{selectedPost.date}</span>
+                <span className="inline-flex items-center"><Clock size={12} className="mr-1.5" />{readTimeLabel(selectedPost.content)}</span>
+                {selectedPost.draft && <span className="text-amber-300">DRAFT (only you can see this)</span>}
               </div>
-              <h3 className="text-xl md:text-2xl font-bold text-white leading-tight font-sans">
-                {selectedPost.title}
-              </h3>
-              <div className="text-slate-300 text-sm leading-relaxed pt-4 font-sans border-t border-sky-950/40">
-                {renderFormattedContent(selectedPost.content)}
+              <h1 className="mb-2 text-2xl font-bold leading-tight text-white md:text-4xl">{selectedPost.title}</h1>
+              <p className="mb-6 border-b border-sky-950/50 pb-6 text-base italic text-slate-400">{selectedPost.excerpt}</p>
+              <div className="text-[15px] md:text-base">
+                <Markdown source={selectedPost.content} />
               </div>
-              <SocialShareBar title={selectedPost.title} text={selectedPost.excerpt} />
-            </div>
+              <div className="mt-8">
+                <SocialShareBar
+                  title={selectedPost.title}
+                  text={selectedPost.excerpt}
+                  url={`${window.location.origin}/journal?post=${selectedPost.id}`}
+                />
+              </div>
 
-            <div className="p-6 border-t border-sky-950/60 flex justify-end">
-              <button 
-                onClick={() => setSelectedPost(null)}
-                className="px-4 py-2 bg-slate-950 border border-sky-950 text-slate-300 hover:text-white rounded-lg font-mono-tech text-xs uppercase tracking-wide transition-colors"
-              >
-                Close Log File
-              </button>
-            </div>
+              <nav className="mt-10 grid gap-3 border-t border-sky-950/60 pt-6 font-mono-tech text-xs sm:grid-cols-2" aria-label="More entries">
+                {newer ? (
+                  <button onClick={() => { openPost(newer); readerRef.current?.scrollTo({ top: 0 }); }} className="rounded-lg border border-sky-950 p-3 text-left hover:border-sky-500/50">
+                    <span className="mb-1 flex items-center text-[10px] uppercase text-slate-500"><ArrowLeft size={11} className="mr-1" />Newer</span>
+                    <span className="text-slate-200">{newer.title}</span>
+                  </button>
+                ) : <span />}
+                {older ? (
+                  <button onClick={() => { openPost(older); readerRef.current?.scrollTo({ top: 0 }); }} className="rounded-lg border border-sky-950 p-3 text-left hover:border-sky-500/50 sm:text-right">
+                    <span className="mb-1 flex items-center text-[10px] uppercase text-slate-500 sm:justify-end">Older<ArrowRight size={11} className="ml-1" /></span>
+                    <span className="text-slate-200">{older.title}</span>
+                  </button>
+                ) : <span />}
+              </nav>
+            </article>
           </div>
         </div>
       )}

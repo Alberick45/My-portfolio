@@ -1,0 +1,99 @@
+[
+  {
+    "id": "thoughtholder",
+    "title": "ThoughtHolder",
+    "version": "v1.2.0",
+    "completion": "In progress",
+    "startedDate": "-",
+    "updatedDate": "Dec 2026",
+    "status": "In Progress",
+    "tags": ["Flutter", "Dart", "SQLite", "AES-256-GCM", "Argon2id"],
+    "mission": "A private capture app: one-tap voice or text capture with a global Ctrl+Shift+B hotkey and screen-off recording. Everything is stored offline, with encrypted backups and peer-to-peer sync, no accounts and no cloud.",
+    "specifications": {
+      "software": ["Flutter / Dart (Android and Windows)", "SQLite", "AES-256-GCM + Argon2id encrypted .thoughtbundle backups", "BLE / QR sync with X25519 key exchange"],
+      "tools": ["126+ automated tests", "Git / GitHub"]
+    },
+    "timeline": [],
+    "lessons": { "worked": "", "failed": "", "changed": "", "learned": "" },
+    "githubUrl": "https://github.com/Alberick45/Thoughtholder"
+  },
+  {
+    "id": "focusflow",
+    "title": "FocusFlow",
+    "version": "prototype",
+    "completion": "Software nearly done",
+    "startedDate": "-",
+    "updatedDate": "Dec 2026",
+    "status": "In Progress",
+    "tags": ["ESP32", "Supabase", "IoT", "Pomodoro"],
+    "mission": "An ESP32 desk productivity device that syncs study sessions to Supabase, with Pomodoro timing and subject tags. The software side is nearly complete; hardware integration is next.",
+    "specifications": {
+      "hardware": ["ESP32"],
+      "software": ["Supabase", "Pomodoro timer", "Subject tagging"]
+    },
+    "timeline": [],
+    "lessons": { "worked": "", "failed": "", "changed": "", "learned": "" },
+    "githubUrl": ""
+  },
+  {
+    "id": "sanitary-hub-pro",
+    "title": "Sanitary Hub Pro",
+    "version": "v1.0",
+    "completion": "100%",
+    "startedDate": "-",
+    "updatedDate": "Dec 2026",
+    "status": "Stable",
+    "tags": ["ESP32", "Fingerprint", "Dashboard", "Vending"],
+    "mission": "A smart vending machine controller with keypad entry and fingerprint verification for secure automated dispensing, plus a web dashboard showing live inventory and system telemetry. Complete and open to orders.",
+    "specifications": {
+      "hardware": ["ESP32", "Keypad", "Fingerprint sensor"],
+      "software": ["Web dashboard (live inventory, telemetry)"]
+    },
+    "timeline": [],
+    "lessons": { "worked": "", "failed": "", "changed": "", "learned": "" },
+    "githubUrl": ""
+  },
+  {
+    "id": "alverri",
+    "title": "Alverri",
+    "version": "design + prototype",
+    "completion": "Paused",
+    "startedDate": "-",
+    "updatedDate": "Dec 2026",
+    "status": "Paused",
+    "tags": ["Design doc", "Prototype", "Companion"],
+    "mission": "A local companion device. The full Software Design Document is written and the software is prototyped; paused before hardware integration.",
+    "specifications": {
+      "software": ["Software Design Document", "Software prototype"]
+    },
+    "timeline": [],
+    "lessons": { "worked": "", "failed": "", "changed": "", "learned": "" },
+    "githubUrl": ""
+  },
+  {
+    "id": "mood-match",
+    "title": "The Mood Match Engine",
+    "version": "v2.1.0",
+    "completion": "100%",
+    "startedDate": "May 2025",
+    "updatedDate": "Sep 2025",
+    "status": "Stable",
+    "tags": ["React", "TypeScript", "Node.js", "NLP Sentiment", "Web Audio APIs"],
+    "mission": "Overcome the limitations of static genre-based playlists by analyzing input user text for real-time emotional metrics and generating active matching audio queues.",
+    "specifications": {
+      "software": ["React 18", "TypeScript", "Tailwind CSS", "Express.js Node API"],
+      "tools": ["Vite Bundler", "Postman API Agent"]
+    },
+    "timeline": [
+      { "id": "m1", "type": "idea", "title": "Initial Prototype Concept", "date": "2025-05-12", "description": "Conceptualized parsing diary text logs to match song telemetry (valence, energy).", "milestone": true },
+      { "id": "m5", "type": "release", "title": "Production Rollout", "date": "2025-09-02", "description": "Deployed stable builds on cloud services.", "milestone": true }
+    ],
+    "lessons": {
+      "worked": "Sentiment analysis was highly accurate for long-form user inputs.",
+      "failed": "Single-word inputs returned highly erratic sentiment scores due to lack of surrounding context.",
+      "changed": "Added a fallback that expands sparse inputs into descriptive text before evaluation.",
+      "learned": "Always build fallback paths when exposing third-party services to public-facing applications."
+    },
+    "githubUrl": "https://github.com/Alberick45/the-mood-match"
+  }
+]

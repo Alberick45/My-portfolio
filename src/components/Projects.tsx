@@ -3,8 +3,9 @@ import {
   Code, Github, ExternalLink, Cpu, Hammer, 
   Lightbulb, Layers, Settings, FileText, 
   AlertTriangle, CheckCircle, Info, Flame,
-  Maximize2, Minimize2, ArrowLeft, Download, Wrench, Plus, Trash2, Edit2
+  Maximize2, Minimize2, ArrowLeft, Download, Wrench, Plus, Trash2, Edit2, ChevronUp, ChevronDown
 } from 'lucide-react';
+import { adminHeaders } from '../lib/adminAuth';
 
 interface TimelineEvent {
   id: string;
@@ -22,7 +23,7 @@ interface BuildLog {
   completion: string;
   startedDate: string;
   updatedDate: string;
-  status: 'In Progress' | 'Stable' | 'Deprecated';
+  status: 'In Progress' | 'Stable' | 'Paused' | 'Deprecated';
   tags: string[];
   mission: string;
   specifications: {
@@ -45,43 +46,6 @@ interface BuildLog {
 }
 
 const DEFAULT_PROJECTS: BuildLog[] = [
-  {
-    id: 'morse-messenger',
-    title: 'Wireless Morse Code Messenger',
-    version: 'v1.4-beta',
-    completion: '85%',
-    startedDate: 'Oct 2025',
-    updatedDate: 'Jan 2026',
-    status: 'In Progress',
-    tags: ['ESP32', 'C++', 'LoRa RF', 'CAD Assembly', 'Morse Protocol'],
-    mission: 'To create a completely off-grid, distraction-free text communication transceiver that operates independently of cellular networks or internet infrastructures.',
-    specifications: {
-      hardware: ['ESP32-WROOM-32E', 'LoRa SX1278 RF Transceiver', 'SSD1306 0.96" OLED Screen', 'Mechanical Key Switches'],
-      software: ['C++ / Arduino IDE', 'LoRa.h Library', 'U8g2 Graphics Engine'],
-      cad: ['Fusion 360 Enclosure Model', 'Custom PCB Outline Drafting'],
-      tools: ['FDM 3D Printing (PETG)', 'TS100 Soldering Iron']
-    },
-    timeline: [
-      { id: 'e1', type: 'idea', title: 'Concept Formulated', date: '2025-10-15', description: 'Brainstormed off-grid communication using low-frequency radio modules and manual Morse keypads.', milestone: true },
-      { id: 'e2', type: 'cad', title: 'Enclosure V1 Designed', date: '2025-10-22', description: 'Drafted a pocket-sized shell in Fusion 360 featuring mounting holes for ESP32 and OLED.' },
-      { id: 'e3', type: 'prototype', title: 'First Breadboard Prototype', date: '2025-11-02', description: 'Wired ESP32 module to the SX1278 transceiver. Verified point-to-point text signals.' },
-      { id: 'e4', type: 'bug', title: 'RF Transmission Packet Loss', date: '2025-11-10', description: 'Discovered high packet drops at 500m due to poor antenna trace impedance.' },
-      { id: 'e5', type: 'fix', title: 'SMA Antenna Mounting', date: '2025-11-14', description: 'Solder-modified a dedicated SMA whip antenna mount. Boosted range to 1.8km.' },
-      { id: 'e6', type: 'firmware', title: 'Custom Morse Parser Engine', date: '2025-12-05', description: 'Coded a real-time interrupt timer system to translate button durations into text.' },
-      { id: 'e7', type: 'release', title: 'Firmware Beta Release', date: '2026-01-20', description: 'Released v1.4 firmware with OLED history logs and low-power sleep states.', milestone: true }
-    ],
-    lessons: {
-      worked: 'LoRa RF link is extremely robust in line-of-sight environments. Range exceeded expectations.',
-      failed: 'Initial mechanical keys suffered from heavy contact bounce, triggering random double characters.',
-      changed: 'Replaced simple pushbuttons with high-quality tactile switches and implemented a software-based debounce window (40ms).',
-      learned: 'Hardware diagnostics are heavily dependent on reliable oscilloscopes. Software emulation only gets you halfway.'
-    },
-    downloads: [
-      { label: 'Enclosure STL Files (Zip)', url: '#' },
-      { label: 'Schematics PDF', url: '#' }
-    ],
-    githubUrl: 'https://github.com/Alberick45/wireless-morse-messenger'
-  },
   {
     id: 'mood-match',
     title: 'The Mood Match Engine',
@@ -120,17 +84,60 @@ interface ProjectsProps {
 }
 
 const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
-  const [projects, setProjects] = useState<BuildLog[]>(() => {
-    const saved = localStorage.getItem('workshop_projects');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        console.error(e);
-      }
+  const [projects, setProjects] = useState<BuildLog[]>(DEFAULT_PROJECTS);
+  const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Build logs live in public/projects.json (committed to the repo through /api/projects),
+  // so every visitor sees what you publish. The old per-browser localStorage copy is dropped.
+  useEffect(() => {
+    localStorage.removeItem('workshop_projects');
+    fetch('/projects.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => Array.isArray(d) && d.length && setProjects(d))
+      .catch(() => undefined);
+  }, []);
+
+  const persistProjects = async (list: BuildLog[]) => {
+    setProjects(list);
+    try {
+      const res = await fetch('/api/projects', {
+        method: 'POST',
+        headers: adminHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ projects: list }),
+      });
+      if (res.ok) setSaveMsg({ ok: true, text: 'Published. The site updates after the next deploy (about a minute).' });
+      else if (res.status === 401) setSaveMsg({ ok: false, text: 'Not saved: your admin session expired. Sign in again with sudo.' });
+      else setSaveMsg({ ok: false, text: 'Not saved: the server rejected the update (' + res.status + ').' });
+    } catch {
+      setSaveMsg({ ok: false, text: 'Not saved: could not reach the server.' });
     }
-    return DEFAULT_PROJECTS;
-  });
+    setTimeout(() => setSaveMsg(null), 6000);
+  };
+
+  // Quick-add a single log entry from a project page.
+  const [qaType, setQaType] = useState<TimelineEvent['type']>('prototype');
+  const [qaTitle, setQaTitle] = useState('');
+  const [qaText, setQaText] = useState('');
+  const quickAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedProject || !qaTitle.trim()) return;
+    const evt: TimelineEvent = {
+      id: 'evt-' + Date.now(),
+      type: qaType,
+      title: qaTitle.trim(),
+      date: new Date().toISOString().split('T')[0],
+      description: qaText.trim(),
+    };
+    const updatedProject: BuildLog = {
+      ...selectedProject,
+      timeline: [...selectedProject.timeline, evt],
+      updatedDate: new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' }),
+    };
+    setSelectedProject(updatedProject);
+    persistProjects(projects.map((x) => (x.id === updatedProject.id ? updatedProject : x)));
+    setQaTitle('');
+    setQaText('');
+  };
 
   const [selectedProject, setSelectedProject] = useState<BuildLog | null>(null);
   const [timelineFilter, setTimelineFilter] = useState<string>('all');
@@ -157,7 +164,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
   const [title, setTitle] = useState('');
   const [version, setVersion] = useState('');
   const [completion, setCompletion] = useState('');
-  const [status, setStatus] = useState<'In Progress' | 'Stable' | 'Deprecated'>('In Progress');
+  const [status, setStatus] = useState<BuildLog['status']>('In Progress');
   const [tags, setTags] = useState('');
   const [mission, setMission] = useState('');
   const [githubUrl, setGithubUrl] = useState('');
@@ -176,7 +183,17 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
   const [lessonLearned, setLessonLearned] = useState('');
 
   // Timeline events JSON template
-  const [timelineJson, setTimelineJson] = useState('[]');
+  const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
+  const updateEvt = (i: number, patch: Partial<TimelineEvent>) =>
+    setTimelineEvents((l) => l.map((x, n) => (n === i ? { ...x, ...patch } : x)));
+  const moveEvt = (i: number, d: number) =>
+    setTimelineEvents((l) => {
+      const j = i + d;
+      if (j < 0 || j >= l.length) return l;
+      const c = [...l];
+      [c[i], c[j]] = [c[j], c[i]];
+      return c;
+    });
 
   const getEventIcon = (type: TimelineEvent['type']) => {
     switch (type) {
@@ -200,7 +217,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
     setVersion('v1.0');
     setCompletion('50%');
     setStatus('In Progress');
-    setTags('ESP32, C++, LoRa');
+    setTags('');
     setMission('');
     setGithubUrl('');
     setDemoUrl('');
@@ -212,9 +229,9 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
     setLessonFailed('');
     setLessonChanged('');
     setLessonLearned('');
-    setTimelineJson(JSON.stringify([
-      { id: 'evt-1', type: 'idea', title: 'Initial Concept', date: new Date().toISOString().split('T')[0], description: 'Idea conceived in the workshop.', milestone: true }
-    ], null, 2));
+    setTimelineEvents([
+      { id: 'evt-1', type: 'idea', title: 'Initial concept', date: new Date().toISOString().split('T')[0], description: '', milestone: true }
+    ]);
     setIsEditorOpen(true);
   };
 
@@ -237,19 +254,13 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
     setLessonFailed(proj.lessons?.failed || '');
     setLessonChanged(proj.lessons?.changed || '');
     setLessonLearned(proj.lessons?.learned || '');
-    setTimelineJson(JSON.stringify(proj.timeline || [], null, 2));
+    setTimelineEvents(proj.timeline || []);
     setIsEditorOpen(true);
   };
 
   const handleSaveProject = (e: React.FormEvent) => {
     e.preventDefault();
-    let parsedTimeline = [];
-    try {
-      parsedTimeline = JSON.parse(timelineJson);
-    } catch (err) {
-      alert('Error parsing timeline JSON schema. Please check syntax.');
-      return;
-    }
+    const parsedTimeline = timelineEvents.filter((x) => x.title.trim());
 
     const payload: BuildLog = {
       id: editingProjectId || title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
@@ -288,8 +299,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
       updatedList = [...projects, payload];
     }
 
-    setProjects(updatedList);
-    localStorage.setItem('workshop_projects', JSON.stringify(updatedList));
+    persistProjects(updatedList);
     setIsEditorOpen(false);
   };
 
@@ -297,8 +307,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
     if (e) e.stopPropagation();
     if (!window.confirm('Confirm deletion of this build log file?')) return;
     const updated = projects.filter(p => p.id !== id);
-    setProjects(updated);
-    localStorage.setItem('workshop_projects', JSON.stringify(updated));
+    persistProjects(updated);
     if (selectedProject?.id === id) {
       setSelectedProject(null);
     }
@@ -308,6 +317,9 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
     <section id="workshop" className="py-20 bg-blueprint-grid bg-[#090d16] border-t border-sky-950/40 relative">
       <div className="absolute inset-0 bg-dot-grid opacity-30 pointer-events-none"></div>
       
+      {saveMsg && (
+        <div role="status" className={`fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg border px-4 py-2 font-mono-tech text-xs shadow-xl ${saveMsg.ok ? 'border-emerald-500/40 bg-emerald-950 text-emerald-200' : 'border-rose-500/40 bg-rose-950 text-rose-200'}`}>{saveMsg.text}</div>
+      )}
       <div className="container mx-auto px-4 md:px-6 z-10 relative">
         
         {!selectedProject ? (
@@ -337,73 +349,6 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Failed Prototypes Crate Card */}
-              <div 
-                onClick={(e) => {
-                  if (onOpenModal) {
-                    onOpenModal(
-                      "FAILED PROTOTYPES CRATE",
-                      <div className="space-y-4 font-mono-tech text-xs text-slate-300">
-                        <p className="text-amber-400">// GRAVEYARD OF LEARNING ITERATIONS</p>
-                        <p className="text-slate-400 font-sans text-sm">
-                          "Failure is the essential input telemetry required to calibrate real engineering success. Here are key prototype failures from the bench:"
-                        </p>
-                        <div className="space-y-3">
-                          <div className="p-3 bg-slate-900 border border-amber-500/30 rounded-lg">
-                            <div className="flex justify-between text-amber-300 font-bold mb-1">
-                              <span>1. Fried ESP8266 LDO Regulator</span>
-                              <span className="text-[10px] text-amber-500">OVERVOLTAGE</span>
-                            </div>
-                            <p className="text-slate-400">Fed 12V directly into 3.3V logic line during a late-night bench session. Magic smoke escaped instantly.</p>
-                            <p className="text-sky-400 text-[10px] mt-1">Lesson learned: Always verify power rail voltages with multimeter probes before inserting microcontrollers.</p>
-                          </div>
-                          <div className="p-3 bg-slate-900 border border-amber-500/30 rounded-lg">
-                            <div className="flex justify-between text-amber-300 font-bold mb-1">
-                              <span>2. Reversed Polarity MOSFET Driver</span>
-                              <span className="text-[10px] text-amber-500">SCHEMATIC_ERROR</span>
-                            </div>
-                            <p className="text-slate-400">Swapped Source and Drain pins on N-Channel MOSFET driver board. Motor stayed latched ON continuously.</p>
-                            <p className="text-sky-400 text-[10px] mt-1">Lesson learned: Print PCB layouts at 1:1 scale on paper and test component pinouts before ordering board runs.</p>
-                          </div>
-                          <div className="p-3 bg-slate-900 border border-amber-500/30 rounded-lg">
-                            <div className="flex justify-between text-amber-300 font-bold mb-1">
-                              <span>3. Cracked PETG Sensor Enclosure</span>
-                              <span className="text-[10px] text-amber-500">INFILL_FAILURE</span>
-                            </div>
-                            <p className="text-slate-400">Used 10% grid infill for an outdoor weather-proof housing; walls sheared under M3 bolt torque pressure.</p>
-                            <p className="text-sky-400 text-[10px] mt-1">Lesson learned: Load-bearing mechanical mounting lugs require 4+ perimeters and 100% solid infill regions.</p>
-                          </div>
-                        </div>
-                      </div>,
-                      "WORKSHOP GRAVEYARD [SYS_REF_CRATE_01]"
-                    );
-                  }
-                }}
-                className="panel-workshop p-6 rounded-xl border-amber-500/30 bg-amber-950/10 hover:border-amber-400 cursor-pointer transition-all duration-300 group flex flex-col justify-between"
-              >
-                <div className="space-y-4">
-                  <div className="flex justify-between items-start">
-                    <span className="font-mono-tech text-[10px] text-amber-400 uppercase tracking-wider">// GRAVEYARD</span>
-                    <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded border bg-amber-500/10 border-amber-500/30 text-amber-400">
-                      CRATE: FAILED_PROTOTYPES
-                    </span>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-white group-hover:text-amber-300 transition-colors flex items-center">
-                      <Flame className="w-5 h-5 text-amber-400 mr-2 animate-pulse" />
-                      Failed Prototypes Crate
-                    </h3>
-                    <p className="text-slate-400 text-xs mt-2 leading-relaxed">
-                      A physical crate containing fried regulators, sheared PETG prints, reversed MOSFETs, and shorted LoRa traces. Click to inspect the failures that built my engineering foundation.
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-6 pt-4 border-t border-amber-950/60 flex justify-between items-center text-xs font-mono-tech text-amber-400">
-                  <span>INSPECT CRATE ITEMS</span>
-                  <ExternalLink size={14} className="group-hover:translate-x-1 transition-transform" />
-                </div>
-              </div>
-
               {projects.map((project) => (
                 <div 
                   key={project.id}
@@ -571,6 +516,19 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                     </div>
                   </div>
 
+                  {isAdminLoggedIn && (
+                    <form onSubmit={quickAdd} className="mb-5 flex flex-col gap-2 rounded-lg border border-sky-500/20 bg-slate-950/70 p-3 font-mono-tech text-xs sm:flex-row sm:items-start">
+                      <select value={qaType} onChange={(e) => setQaType(e.target.value as TimelineEvent['type'])} className="rounded border border-sky-950 bg-slate-900 px-2 py-2 text-white">
+                        {['idea','doc','prototype','firmware','cad','feature','bug','fix','release'].map((t) => <option key={t} value={t}>{t}</option>)}
+                      </select>
+                      <div className="flex-1 space-y-2">
+                        <input value={qaTitle} onChange={(e) => setQaTitle(e.target.value)} placeholder="Quick log: what did you just do?" className="w-full rounded border border-sky-950 bg-slate-900 px-2 py-2 text-white" />
+                        <input value={qaText} onChange={(e) => setQaText(e.target.value)} placeholder="Optional detail" className="w-full rounded border border-sky-950 bg-slate-900 px-2 py-2 text-white" />
+                      </div>
+                      <button type="submit" className="rounded bg-sky-500 px-3 py-2 font-bold uppercase text-slate-950 hover:bg-sky-400">Log it</button>
+                    </form>
+                  )}
+
                   {/* Vertical Line Container */}
                   <div className="relative pl-6 border-l border-sky-950/60 ml-3 space-y-6 py-2">
                     {selectedProject.timeline
@@ -676,6 +634,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
               </div>
 
               {/* Outcomes & Lessons Log */}
+              {Object.values(selectedProject.lessons || {}).some(Boolean) && (
               <div className="space-y-4 pt-4 border-t border-sky-950/60">
                 <h3 className="font-mono-tech text-xs uppercase tracking-wider text-slate-500">// RETROSPECTIVE_OUTCOMES</h3>
                 
@@ -707,10 +666,12 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
 
                 </div>
               </div>
+              )}
 
               {/* Downloads & External Links */}
               <div className="pt-6 border-t border-sky-950/60 flex flex-wrap items-center justify-between gap-4 font-mono-tech">
                 <div className="flex flex-wrap gap-3">
+                  {selectedProject.githubUrl && (
                   <a 
                     href={selectedProject.githubUrl} 
                     target="_blank" 
@@ -720,6 +681,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                     <Github size={14} className="mr-2" />
                     Source Code
                   </a>
+                  )}
                   {selectedProject.demoUrl && (
                     <a 
                       href={selectedProject.demoUrl} 
@@ -814,7 +776,8 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                   >
                     <option value="In Progress">In Progress</option>
                     <option value="Stable">Stable</option>
-                    <option value="Deprecated">Deprecated</option>
+                    <option value="Paused">Paused</option>
+                      <option value="Deprecated">Deprecated</option>
                   </select>
                 </div>
                 <div>
@@ -916,7 +879,6 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                       onChange={(e) => setLessonWorked(e.target.value)}
                       rows={2}
                       className="w-full px-2.5 py-1.5 rounded border border-sky-950 bg-slate-900 text-white text-xs"
-                      required
                     />
                   </div>
                   <div>
@@ -926,7 +888,6 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                       onChange={(e) => setLessonFailed(e.target.value)}
                       rows={2}
                       className="w-full px-2.5 py-1.5 rounded border border-sky-950 bg-slate-900 text-white text-xs"
-                      required
                     />
                   </div>
                   <div>
@@ -936,7 +897,6 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                       onChange={(e) => setLessonChanged(e.target.value)}
                       rows={2}
                       className="w-full px-2.5 py-1.5 rounded border border-sky-950 bg-slate-900 text-white text-xs"
-                      required
                     />
                   </div>
                   <div>
@@ -946,25 +906,47 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                       onChange={(e) => setLessonLearned(e.target.value)}
                       rows={2}
                       className="w-full px-2.5 py-1.5 rounded border border-sky-950 bg-slate-900 text-white text-xs"
-                      required
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Timeline JSON */}
+              {/* Log entries */}
               <div>
-                <label className="block text-slate-400 mb-1">// Iterative Timetree Events (JSON list)</label>
-                <textarea 
-                  value={timelineJson}
-                  onChange={(e) => setTimelineJson(e.target.value)}
-                  rows={4}
-                  className="w-full px-3 py-2 rounded border border-sky-950 bg-slate-950 text-white font-mono text-[10px] leading-normal"
-                  required
-                />
-                <span className="text-[10px] text-slate-500 mt-1 block">
-                  Format: Array of {"{ id, type ('idea'|'doc'|'prototype'|'firmware'|'cad'|'bug'|'fix'|'release'), title, date ('YYYY-MM-DD'), description, milestone (bool) }"}
-                </span>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="block text-slate-400">// Log entries ({timelineEvents.length})</label>
+                  <button
+                    type="button"
+                    onClick={() => setTimelineEvents((l) => [...l, { id: 'evt-' + Date.now(), type: 'prototype', title: '', date: new Date().toISOString().split('T')[0], description: '' }])}
+                    className="rounded border border-sky-500/30 px-2 py-1 text-[10px] font-bold uppercase text-sky-400 hover:bg-sky-500/10"
+                  >
+                    + Add entry
+                  </button>
+                </div>
+                <div className="space-y-2">
+                  {timelineEvents.map((ev, i) => (
+                    <div key={ev.id} className="rounded-lg border border-sky-950 bg-slate-950 p-2.5">
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-[110px_130px_1fr]">
+                        <select value={ev.type} onChange={(e) => updateEvt(i, { type: e.target.value as TimelineEvent['type'] })} className="rounded border border-sky-950 bg-slate-900 px-2 py-1.5 text-white">
+                          {['idea','doc','prototype','firmware','cad','feature','bug','fix','removal','release','media'].map((t) => <option key={t} value={t}>{t}</option>)}
+                        </select>
+                        <input type="date" value={ev.date} onChange={(e) => updateEvt(i, { date: e.target.value })} className="rounded border border-sky-950 bg-slate-900 px-2 py-1.5 text-white" />
+                        <input value={ev.title} onChange={(e) => updateEvt(i, { title: e.target.value })} placeholder="What happened?" className="col-span-2 rounded border border-sky-950 bg-slate-900 px-2 py-1.5 text-white sm:col-span-1" />
+                      </div>
+                      <textarea value={ev.description} onChange={(e) => updateEvt(i, { description: e.target.value })} rows={2} placeholder="Details, numbers, what you learned…" className="mt-2 w-full rounded border border-sky-950 bg-slate-900 px-2 py-1.5 text-white" />
+                      <div className="mt-1.5 flex items-center justify-between">
+                        <label className="flex items-center gap-1.5 text-slate-400">
+                          <input type="checkbox" checked={!!ev.milestone} onChange={(e) => updateEvt(i, { milestone: e.target.checked })} /> Milestone
+                        </label>
+                        <div className="flex gap-1">
+                          <button type="button" aria-label="Move up" onClick={() => moveEvt(i, -1)} className="rounded border border-sky-950 p-1 text-slate-400 hover:text-white"><ChevronUp size={12} /></button>
+                          <button type="button" aria-label="Move down" onClick={() => moveEvt(i, 1)} className="rounded border border-sky-950 p-1 text-slate-400 hover:text-white"><ChevronDown size={12} /></button>
+                          <button type="button" aria-label="Delete entry" onClick={() => setTimelineEvents((l) => l.filter((_, n) => n !== i))} className="rounded border border-rose-950 p-1 text-rose-400 hover:text-white"><Trash2 size={12} /></button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               <div className="flex justify-end space-x-3 pt-4 border-t border-sky-950/60">

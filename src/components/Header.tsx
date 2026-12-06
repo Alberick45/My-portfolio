@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, Terminal, Cpu, Lock } from 'lucide-react';
+import ModeSwitch, { type Mode } from './ModeSwitch';
 
 interface HeaderProps {
   onOpenTerminal: () => void;
   onNavigateSection?: (sectionId: string) => void;
+  onSwitchMode?: (m: Mode) => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ onOpenTerminal, onNavigateSection }) => {
+const Header: React.FC<HeaderProps> = ({ onOpenTerminal, onNavigateSection, onSwitchMode }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(() => {
@@ -64,7 +66,7 @@ const Header: React.FC<HeaderProps> = ({ onOpenTerminal, onNavigateSection }) =>
           >
             <Cpu size={18} className="text-sky-400 animate-pulse" />
             <span>ALBERT<span className="text-amber-400">.DEV</span></span>
-            <span className="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded font-normal uppercase tracking-normal hidden sm:inline-block">Workshop v2.0</span>
+            <span className="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded font-normal uppercase tracking-normal hidden sm:inline-block">Classic</span>
           </a>
           
           {/* Mobile menu button */}
@@ -84,6 +86,8 @@ const Header: React.FC<HeaderProps> = ({ onOpenTerminal, onNavigateSection }) =>
             <a href="/#journal" onClick={(e) => handleNavClick('journal', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Journal</a>
             <a href="/#roadmap" onClick={(e) => handleNavClick('roadmap', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Roadmap</a>
             <a href="/#contact" onClick={(e) => handleNavClick('contact', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Contact</a>
+            <a href="/#cv" onClick={(e) => handleNavClick('cv', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Résumé</a>
+            <a href="/arena" onClick={(e) => { e.preventDefault(); window.history.pushState({}, '', '/arena'); window.dispatchEvent(new Event('pushstate-changed')); setIsMenuOpen(false); }} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Arena</a>
             
             {isAdminLoggedIn && (
               <a
@@ -96,6 +100,7 @@ const Header: React.FC<HeaderProps> = ({ onOpenTerminal, onNavigateSection }) =>
               </a>
             )}
 
+            {onSwitchMode && <ModeSwitch mode="classic" onChange={onSwitchMode} />}
             <button 
               onClick={() => {
                 if (onNavigateSection) onNavigateSection('contact');
@@ -118,6 +123,9 @@ const Header: React.FC<HeaderProps> = ({ onOpenTerminal, onNavigateSection }) =>
             <a href="/#journal" onClick={(e) => handleNavClick('journal', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Journal</a>
             <a href="/#roadmap" onClick={(e) => handleNavClick('roadmap', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Roadmap</a>
             <a href="/#contact" onClick={(e) => handleNavClick('contact', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Contact</a>
+            <a href="/#cv" onClick={(e) => handleNavClick('cv', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Résumé</a>
+            <a href="/arena" onClick={(e) => { e.preventDefault(); window.history.pushState({}, '', '/arena'); window.dispatchEvent(new Event('pushstate-changed')); setIsMenuOpen(false); }} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Arena</a>
+            {onSwitchMode && <ModeSwitch mode="classic" onChange={(m) => { setIsMenuOpen(false); onSwitchMode(m); }} />}
             <button 
               onClick={() => {
                 if (onNavigateSection) onNavigateSection('contact');

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -6,91 +6,135 @@ import Projects from './components/Projects';
 import Goals from './components/Goals';
 import Blog from './components/Blog';
 import Contact from './components/Contact';
+import CvSection from './components/CvSection';
 import Footer from './components/Footer';
 import TerminalConsole from './components/TerminalConsole';
-import Loader from './components/Loader';
-import DoorbellIntro from './components/DoorbellIntro';
-import CinematicOverlay from './components/CinematicOverlay';
-import { SceneStage } from './components/3d/SceneStage';
+import SystemBoard from './components/system/SystemBoard';
+import ArenaPage from './components/arena/ArenaPage';
+import type { Mode } from './components/ModeSwitch';
 import { VisitorProvider } from './context/VisitorContext';
-import { WORKSHOP_STATIONS, ROOM_CONFIG } from './config/workshopConfig';
+
+const MODE_KEY = 'portfolio_mode';
+
+const readMode = (): Mode => {
+  const fromUrl = new URLSearchParams(window.location.search).get('mode');
+  if (fromUrl === 'classic' || fromUrl === 'system') return fromUrl;
+  return localStorage.getItem(MODE_KEY) === 'classic' ? 'classic' : 'system';
+};
 
 function PortfolioApp() {
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
   const [isTerminalOpen, setIsTerminalOpen] = useState(false);
-  
-  // Intro Sequence Stages: 'doorbell' -> 'loader' -> 'ready'
-  const [introStage, setIntroStage] = useState<'doorbell' | 'loader' | 'ready'>('doorbell');
+  const [mode, setMode] = useState<Mode>(readMode);
+  const [pendingSection, setPendingSection] = useState<string | null>(null);
 
   useEffect(() => {
     const handleLocationChange = () => {
       setCurrentPath(window.location.pathname);
-      window.scrollTo({ top: 0, behavior: 'instant' as any });
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     };
-
     window.addEventListener('popstate', handleLocationChange);
     window.addEventListener('pushstate-changed', handleLocationChange);
-
     return () => {
       window.removeEventListener('popstate', handleLocationChange);
       window.removeEventListener('pushstate-changed', handleLocationChange);
     };
   }, []);
 
-  const handleNavigateSection = (sectionId: string) => {
-    const idx = WORKSHOP_STATIONS.findIndex(s => s.id === sectionId);
-    if (idx !== -1) {
-      const targetCameraZ = -WORKSHOP_STATIONS[idx].z;
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (maxScroll > 0) {
-        const targetScrollY = (targetCameraZ / ROOM_CONFIG.maxCameraZ) * maxScroll;
-        window.scrollTo({ top: targetScrollY, behavior: 'smooth' });
-      }
+  const changeMode = useCallback((m: Mode, sectionId?: string) => {
+    localStorage.setItem(MODE_KEY, m);
+    if (window.location.pathname !== '/') {
+      window.history.pushState({}, '', '/');
+      setCurrentPath('/');
     }
+    setMode(m);
+    setPendingSection(m === 'classic' ? sectionId ?? null : null);
+    if (!sectionId) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  // After switching to the classic pages, scroll to the requested section once it has rendered.
+  useEffect(() => {
+    if (mode !== 'classic' || !pendingSection) return;
+    const t = setTimeout(() => {
+      document.getElementById(pendingSection)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setPendingSection(null);
+    }, 60);
+    return () => clearTimeout(t);
+  }, [mode, pendingSection]);
+
+  const scrollToSection = (sectionId: string) => {
+    if (currentPath !== '/') {
+      changeMode('classic', sectionId);
+      return;
+    }
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  return (
-    <>
-      {introStage === 'doorbell' && (
-        <DoorbellIntro onComplete={() => setIntroStage('loader')} />
-      )}
+  const terminal = <TerminalConsole isOpen={isTerminalOpen} onClose={() => setIsTerminalOpen(false)} onMode={changeMode} />;
 
-      {introStage === 'loader' && (
-        <Loader onFinished={() => setIntroStage('ready')} />
-      )}
+  const route = currentPath.replace(/\/+$/, '').toLowerCase() || '/';
 
+  if (route === '/arena') {
+    return (
+      <>
+        <ArenaPage
+          onExit={() => {
+            window.history.pushState({}, '', '/');
+            window.dispatchEvent(new Event('pushstate-changed'));
+          }}
+        />
+        {terminal}
+      </>
+    );
+  }
+
+  if (route === '/journal') {
+    return (
       <div className="font-sans min-h-screen bg-[#090d16] text-slate-100 flex flex-col justify-between selection:bg-sky-500/30 selection:text-sky-200">
-        {currentPath === '/journal' ? (
-          <div>
-            <Header 
-              onOpenTerminal={() => setIsTerminalOpen(true)} 
-              onNavigateSection={handleNavigateSection}
-            />
-            <main className="pt-24">
-              <Blog teaser={false} />
-            </main>
-            <Footer onNavigateSection={handleNavigateSection} />
-          </div>
-        ) : (
-          <div>
-            {/* Interactive Z-Axis 3D Workshop Stage */}
-            <SceneStage onOpenTerminal={() => setIsTerminalOpen(true)} />
-
-            {/* Accessible hidden semantic DOM tree for SEO crawlers and screen readers */}
-            <main className="sr-only">
-              <Hero />
-              <About />
-              <Projects />
-              <Blog teaser={true} />
-              <Goals />
-              <Contact />
-            </main>
-          </div>
-        )}
-        {currentPath !== '/journal' && <CinematicOverlay />}
-        <TerminalConsole isOpen={isTerminalOpen} onClose={() => setIsTerminalOpen(false)} />
+        <div>
+          <Header
+            onOpenTerminal={() => setIsTerminalOpen(true)}
+            onNavigateSection={scrollToSection}
+            onSwitchMode={(m) => changeMode(m)}
+          />
+          <main className="pt-24">
+            <Blog teaser={false} />
+          </main>
+          <Footer onNavigateSection={scrollToSection} />
+        </div>
+        {terminal}
       </div>
-    </>
+    );
+  }
+
+  if (mode === 'system') {
+    return (
+      <>
+        <SystemBoard onMode={changeMode} onOpenTerminal={() => setIsTerminalOpen(true)} />
+        {terminal}
+      </>
+    );
+  }
+
+  return (
+    <div className="font-sans min-h-screen bg-[#090d16] text-slate-100 selection:bg-sky-500/30 selection:text-sky-200">
+      <Header
+        onOpenTerminal={() => setIsTerminalOpen(true)}
+        onNavigateSection={scrollToSection}
+        onSwitchMode={(m) => changeMode(m)}
+      />
+      <main>
+        <Hero />
+        <About />
+        <Projects />
+        <Blog teaser={true} />
+        <Goals />
+        <Contact />
+        <CvSection />
+      </main>
+      <Footer onNavigateSection={scrollToSection} />
+      {terminal}
+    </div>
   );
 }
 
@@ -102,4 +146,4 @@ function App() {
   );
 }
 
-export default App;
+export default App;

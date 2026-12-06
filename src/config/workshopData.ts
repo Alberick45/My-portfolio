@@ -68,13 +68,13 @@ export const WORKSHOP_DATA = {
     location: "Tema, Ghana (studying in Tarkwa)",
     summary: "Systems builder focused on physical microcontrollers, real-time firmware, CAD assemblies, and responsive interfaces. Build. Break. Learn. Repeat.",
     bullets: [
-      "Specializing in ESP32 embedded systems, LoRa RF protocols, and FreeRTOS concurrency.",
+      "Specializing in ESP32 embedded systems, IoT backends, and Flutter/React apps.",
       "Bridging the physical-digital gap with tactile hardware nodes and solid 3D CAD modeling in Fusion 360.",
       "Believer in continuous iterative prototyping, active documentation, and learning through failure states."
     ],
     capabilities: {
-      hardware: ["ESP32 / ESP8266 Microcontrollers", "LoRa SX1278 Radio Transceivers", "SSD1306 OLED & I2C Bus Systems", "Sensor Telemetry Integration"],
-      software: ["TypeScript / React 18 / Next.js", "C / C++ (FreeRTOS Tasks & Drivers)", "Python (Automation & Data Pipelines)", "RESTful & Web Audio Protocol Endpoints"],
+      hardware: ["ESP32 / ESP8266 Microcontrollers", "SSD1306 OLED & I2C Bus Systems", "Sensor Telemetry Integration"],
+      software: ["TypeScript / React 18 / Next.js", "C / C++ (ESP32 firmware)", "Python (Automation & Data Pipelines)", "RESTful & Web Audio Protocol Endpoints"],
       cad: ["Fusion 360 Solid Modeling", "FDM 3D Printing Prototyping (PETG)", "Enclosure Slicing & Brass Heat-Set Assemblies"]
     }
   },
@@ -103,63 +103,6 @@ export const WORKSHOP_DATA = {
   },
 
   finishedProjects: [
-    {
-      id: "morse-messenger",
-      title: "Wireless Morse Code Messenger",
-      placard: "MORSE MSG (v1.4)",
-      status: "finished" as const,
-      summary: "Completely off-grid text communication transceiver operating independently of cellular networks or internet infrastructure.",
-      bullets: [
-        "LoRa SX1278 RF link providing long-range point-to-point text messaging.",
-        "Custom Morse interrupt timer parser coded in C++ on ESP32 with 40ms software debounce.",
-        "Pocket-sized PETG 3D printed enclosure with Cherry MX mechanical key switches and SMA whip antenna mount."
-      ],
-      tags: ["ESP32", "C++", "LoRa RF", "CAD Assembly", "Morse Protocol"],
-      githubUrl: "https://github.com/Alberick45/wireless-morse-messenger",
-      fullDetails: {
-        overview: "The Wireless Morse Code Messenger is a self-contained tactical communication node designed for off-grid operations. It pairs an ESP32 microcontroller with a 433MHz LoRa RF module, an SSD1306 OLED display, and tactile Cherry MX mechanical switches to enable sub-gigahertz text messaging across extended distances.",
-        componentsList: ["ESP32-WROOM-32E MCU", "LoRa SX1278 433MHz Transceiver", "SSD1306 0.96 inch OLED Screen", "Cherry MX Mechanical Key Switches", "SMA Whip Antenna + M3 Brass Inserts"],
-        schematicNotes: [
-          "LoRa SPI Bus: SCK (GPIO 18), MISO (GPIO 19), MOSI (GPIO 23), CS (GPIO 5), RST (GPIO 14), DIO0 (GPIO 26)",
-          "OLED I2C Bus: SDA (GPIO 21), SCL (GPIO 22) @ 400kHz speed",
-          "Key Interrupts: GPIO 4 hardware debounced interrupt with 15ms RC filter"
-        ],
-        firmwareHighlights: [
-          "FreeRTOS dual-core distribution: Core 0 manages LoRa packet interrupts; Core 1 handles OLED rendering.",
-          "Custom Morse encoder converting tactile timing (>250ms hold = dash, <250ms = dot) into ASCII text frames."
-        ],
-        challengesSolved: "Eliminated false key trigger interrupts from mechanical switch contact bounce by implementing a non-blocking millis timer window inside the hardware ISR handler, boosting RF range to 1.8km with dedicated SMA antenna mounting."
-      },
-      logEntries: [
-        {
-          id: "morse-log-01",
-          date: "Oct 15, 2025",
-          title: "Log #01: Concept Formulated & Off-Grid Architecture",
-          abstract: "Brainstorming off-grid communication using low-frequency radio modules and manual Morse keypads.",
-          content: "Conceptualized a portable sub-gigahertz transceiver for emergency off-grid communication. Selected 433MHz LoRa modules for superior penetration through foliage and structural obstacles compared to 2.4GHz WiFi/Bluetooth.",
-          thumbnailType: "oscilloscope",
-          tags: ["LoRa RF", "Architecture", "Concept"]
-        },
-        {
-          id: "morse-log-02",
-          date: "Nov 14, 2025",
-          title: "Log #02: SMA Antenna Mount Boosts Range to 1.8km",
-          abstract: "Solder-modifying dedicated SMA whip antenna mount after initial trace impedance losses caused high packet drops.",
-          content: "Discovered severe packet drops at 500 meters during initial breadboard testing. Solder-modifying an external SMA connector with an 8dBi whip antenna reduced RSSI attenuation and extended stable line-of-sight range to 1.8 kilometers.",
-          thumbnailType: "circuit",
-          tags: ["RF Antenna", "SMA", "1.8km Test"]
-        },
-        {
-          id: "morse-log-03",
-          date: "Dec 05, 2025",
-          title: "Log #03: Custom Morse Interrupt Parser & OLED History",
-          abstract: "Coding real-time interrupt timer engine in C++ to translate tactile switch hold durations into ASCII frames.",
-          content: "Built a non-blocking hardware interrupt parser on ESP32. Switch presses under 250ms register as dots (.), presses over 250ms register as dashes (-), with word spaces auto-inserted after 1.2s of idle time.",
-          thumbnailType: "code",
-          tags: ["C++", "FreeRTOS", "OLED Engine"]
-        }
-      ]
-    },
     {
       id: "mood-match",
       title: "The Mood Match Engine",
@@ -330,46 +273,6 @@ export const WORKSHOP_DATA = {
     }
   ] as ProjectItem[],
 
-  failedCrate: {
-    id: "failed-crate",
-    title: "FAILED PROTOTYPES CRATE",
-    placard: "FAILED CRATE",
-    summary: "A physical crate containing fried LDO regulators, reversed MOSFET footprints, and sheared PETG prints that built my core engineering foundation.",
-    bullets: [
-      "Fried ESP8266 LDO Regulator: 12V raw line miswired into 3.3V logic. Taught me to always probe power rails with multimeter before inserting ICs.",
-      "Reversed MOSFET Driver: Source and Drain swapped on KiCad PCB layout. Taught me to paper-test 1:1 PCB prints before ordering board runs.",
-      "Cracked PETG Enclosure: 10% grid infill split under bolt torque. Taught me to use 100% solid infill on structural screw mounting standoffs."
-    ],
-    logEntries: [
-      {
-        id: "fail-log-01",
-        date: "Nov 04, 2024",
-        title: "Incident #01: Fried ESP8266 LDO Regulator (Overvoltage)",
-        abstract: "Fed 12V directly into 3.3V logic line during a late-night bench session. Magic smoke escaped instantly.",
-        content: "Root Cause: Lack of reverse polarity protection diode and missing keying headers on breadboard power rails. Lesson learned: Always measure rail potential with multimeter probes before inserting microcontrollers into breadboards.",
-        thumbnailType: "failed",
-        tags: ["Burn", "12V Overvoltage", "Multimeter Lesson"]
-      },
-      {
-        id: "fail-log-02",
-        date: "Jan 19, 2025",
-        title: "Incident #02: Reversed MOSFET Source & Drain Pins",
-        abstract: "Swapped Source and Drain pins on N-Channel MOSFET driver board. Motor stayed latched ON continuously.",
-        content: "Root Cause: KiCad pin numbering mismatch between symbol definition and physical footprint package. Lesson learned: Print PCB layouts at 1:1 scale on paper and test component pinouts before ordering board runs.",
-        thumbnailType: "circuit",
-        tags: ["KiCad Error", "MOSFET", "Paper Test"]
-      },
-      {
-        id: "fail-log-03",
-        date: "Mar 08, 2025",
-        title: "Incident #03: Cracked PETG Weatherproof Housing",
-        abstract: "Used 10% grid infill for an outdoor weather-proof housing; walls sheared under M3 bolt torque pressure.",
-        content: "Root Cause: Inadequate perimeter wall count and weak infill density behind threaded screw standoffs. Lesson learned: Load-bearing mechanical mounting lugs require 4+ perimeters and 100% solid infill regions.",
-        thumbnailType: "cad",
-        tags: ["PETG Shear", "Fusion 360", "Infill Lesson"]
-      }
-    ]
-  },
 
   journal: [
     {

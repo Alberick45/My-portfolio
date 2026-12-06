@@ -46,7 +46,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
             </a>
             <p className="text-slate-400 max-w-md leading-relaxed font-sans text-xs sm:text-sm">
               Albert is a builder of physical micro-systems, CAD assemblies, and responsive interfaces.
-              This 3D workshop space documents iterations, blueprints, and failed prototypes.
+              This site documents projects, build logs, and what I learned making them.
             </p>
             <div className="flex space-x-3 pt-1">
               <a

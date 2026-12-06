@@ -26,14 +26,14 @@
 )
 
 == Summary
-Third-year Computer Science & Engineering student who ships across the stack: ESP32 firmware, embedded hardware, FastAPI/React backends and local-first AI. Has taken ideas from CAD and prototype to working systems, including a fingerprint-secured vending controller, an offline-first field-logging PWA and a voice-driven local AI assistant. Seeking an internship in embedded, IoT or full-stack engineering.
+Fourth-year Computer Science & Engineering student and former IoT Head at Aaenics, building across embedded firmware, web and mobile. Has taken ideas from CAD and prototype to working systems, including a fingerprint-secured vending controller and ThoughtHolder, an encrypted Flutter capture app. Seeking an internship in embedded web development, software development or IoT.
 
 == Education
 #edu(
   institution: "University of Mines and Technology (UMaT)",
   location: "Tarkwa, Ghana",
   dates: "In progress",
-  degree: "B.Sc. Computer Science and Engineering (Level 300)",
+  degree: "B.Sc. Computer Science and Engineering (Level 400)",
 )
 - Coursework: Data Structures & Algorithms, Databases, Computer Networks, Embedded Systems, Operating Systems
 
@@ -53,33 +53,26 @@ Third-year Computer Science & Engineering student who ships across the stack: ES
   role: "Sanitary Hub Pro: Smart Vending Machine",
 )
 - Built an ESP32 vending controller with keypad entry and fingerprint verification for secure automated dispensing.
-- Added a web dashboard showing live inventory and system telemetry.
+- Added a web dashboard showing live inventory and system telemetry. Complete and open to orders.
 
 #project(
   name: "Developer",
-  role: "ThoughtHolder: Local-First Capture App",
+  role: "ThoughtHolder: Private Capture App",
 )
 - Built a Flutter app for Android and Windows: one-tap voice/text capture, a global Ctrl+Shift+B hotkey and screen-off recording.
 - Stores everything offline in SQLite, with AES-256-GCM / Argon2id encrypted backups and peer-to-peer BLE/QR sync (no accounts, no cloud). 126+ tests. github.com/Alberick45/Thoughtholder
 
 #project(
   name: "Developer",
-  role: "Alverri: Local-First AI Assistant",
+  role: "FocusFlow: IoT Desk Productivity Device (In progress)",
 )
-- Wrote the full Software Design Document, then built a FastAPI assistant with voice input via Whisper.
-- Routes requests between local (Ollama) and cloud (Gemini) models so it keeps working offline.
+- Software side is nearly complete: an ESP32 desk device that syncs study sessions to Supabase, with Pomodoro timing and subject tags. Hardware integration is next.
 
 #project(
   name: "Developer",
-  role: "Core Logging & Recovery Tracking System",
+  role: "Alverri: Local Companion (Paused)",
 )
-- Built an offline-first React PWA for geological core logging with barcode scanning, inventory tracking, sensor input and background sync.
-
-#project(
-  name: "Developer",
-  role: "FocusFlow: IoT Desk Productivity Device",
-)
-- Prototyped an ESP32 desk device that syncs study sessions to Supabase, with Pomodoro timing and subject tags.
+- Wrote the full Software Design Document and prototyped the software for a local companion device; paused before hardware integration.
 
 #project(
   name: "Designer",
@@ -91,16 +84,20 @@ Third-year Computer Science & Engineering student who ships across the stack: ES
 - *Languages:* Python, C++, JavaScript/TypeScript, SQL, PHP, HTML/CSS
 - *Web & Backend:* React, Next.js, FastAPI, REST APIs, Supabase, MySQL, MongoDB, Vite
 - *Embedded & IoT:* ESP32, Arduino, PlatformIO, LoRa, ESP-NOW, sensors, servo/stepper motors
-- *AI & Vision:* Local LLM integration (Ollama), Whisper, OpenCV
 - *Tools:* Git/GitHub, Fusion 360, Linux (WSL, Kali)
 
 == Leadership & Community
 #extracurriculars(
-  activity: "Tutor, Aaenics (UMaT robotics & technology club)",
+  activity: "Former IoT Head and Tutor, Aaenics (certificate) (UMaT robotics & technology club)",
 )
-- Mentored members on embedded and software projects, and gave a talk on the gap between club-level and industry-level engineering.
+- Led the IoT track and mentored members on embedded and software projects, and gave a talk on the gap between club-level and industry-level engineering.
 - Member of Google Developer Groups (GDG), UMaT chapter.
 
 == Certifications & Awards
+- *Best Notebook Award*, Ghana Robotics Competition (GRC) 2025
+- *Ghana Robotics Competition (GRC)* participation certificate
 - *Basic Ethical Hacking Certificate*
-- *UMaT Hackathon*, Smart City Builders Challenge: traffic congestion prediction with Random Forest / Gradient Boosting
+- *1st Place, UMaT Hackathon*, Smart City Builders Challenge: traffic congestion prediction with Random Forest / Gradient Boosting
+- *3rd Place, Goldfields Innovation Fair Hackathon* (2025)
+- *3rd Place (onsite), Yango Competition* (2025), time and traffic challenge
+- *UMaT Hult Prize*, participant

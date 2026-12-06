@@ -264,8 +264,8 @@ const About: React.FC<AboutProps> = ({ onOpenModal }) => {
                     <span className="text-amber-400 font-semibold">LLM_CODE_GEN</span>
                   </div>
                   <div className="flex items-start justify-between">
-                    <span className="text-slate-400">4. High-Freq Telemetry</span>
-                    <span className="text-amber-400 font-semibold">LORA_PROTOCOLS</span>
+                    <span className="text-slate-400">4. IoT Telemetry</span>
+                    <span className="text-amber-400 font-semibold">ESP32_SUPABASE</span>
                   </div>
                 </div>
               </div>
@@ -297,7 +297,7 @@ const About: React.FC<AboutProps> = ({ onOpenModal }) => {
                       <ul className="space-y-2 border-l-2 border-sky-500/30 pl-4">
                         <li>• ESP32 / ESP8266 Microcontrollers (Dual-core 240MHz, Wi-Fi & Bluetooth)</li>
                         <li>• Arduino & PlatformIO Prototyping Ecosystem</li>
-                        <li>• LoRa SX1278 Radio Transceiver Modules (Off-grid messaging)</li>
+                        <li>• Fingerprint, keypad and sensor modules</li>
                         <li>• I2C, SPI, UART, & CAN Bus Communication Protocols</li>
                         <li>• Sensor Telemetry Integration (IMUs, BME280, OLED SSD1306)</li>
                         <li>• Basic Circuit Diagnostics & Soldering Hardware</li>

@@ -56,6 +56,30 @@ function localApiPlugin(): Plugin {
           return;
         }
 
+        if (req.method === 'POST' && req.url === '/api/projects') {
+          let body = '';
+          req.on('data', chunk => { body += chunk; });
+          req.on('end', () => {
+            try {
+              const parsed = JSON.parse(body);
+              if (parsed.projects) {
+                const filePath = path.resolve(__dirname, 'public/projects.json');
+                fs.writeFileSync(filePath, JSON.stringify(parsed.projects, null, 2), 'utf-8');
+                res.statusCode = 200;
+                res.setHeader('Content-Type', 'application/json');
+                res.end(JSON.stringify({ detail: 'Projects updated locally on disk' }));
+                return;
+              }
+            } catch (err: any) {
+              res.statusCode = 500;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify({ detail: err.message }));
+              return;
+            }
+          });
+          return;
+        }
+
         if (req.method === 'POST' && req.url === '/api/upload') {
           let body = '';
           req.on('data', chunk => { body += chunk; });
