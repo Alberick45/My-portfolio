@@ -21,9 +21,11 @@ import LevelPicker, { nextId } from './LevelPicker';
 import Garage from './Garage';
 import ShareButton from '../ShareButton';
 import { challengeUrl, readChallenge } from '../../lib/share';
+import { getVisitorNumber } from '../../lib/visits';
 import { fetchBoard, removeEntry, submitRun, type BoardData, type SubmitResult } from '../../lib/game';
 
 const NICK_KEY = 'arena_nick';
+const AUTOPOST_KEY = 'arena_autopost';
 const LEVEL_KEY = 'arena_level';
 const CODE_KEY = 'arena_code_v1';
 const DONE_KEY = 'arena_done_v1';
@@ -100,6 +102,13 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   const [nick, setNick] = useState(() => localStorage.getItem(NICK_KEY) || '');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<SubmitResult | null>(null);
+  const [autoPost, setAutoPost] = useState(() => localStorage.getItem(AUTOPOST_KEY) === '1');
+  const autoDone = useRef<unknown>(null);
+  // No nickname typed: post as "Visitor 1042" (this browser's own number).
+  const visitorName = useMemo(() => `Visitor ${getVisitorNumber()}`, []);
+  const typedNick = nick.trim();
+  const effectiveNick = typedNick ? typedNick : visitorName;
+  const nickOk = /^[A-Za-z0-9_\- ]{2,16}$/.test(effectiveNick);
   const [isAdmin, setIsAdmin] = useState(() => !!sessionStorage.getItem('admin_token'));
   const [error, setError] = useState('');
   const timer = useRef<number | null>(null);
@@ -237,8 +246,8 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   const submit = async () => {
     if (!result?.solved) return;
     setSubmitting(true);
-    if (!isAdmin) localStorage.setItem(NICK_KEY, nick.trim());
-    const res = await submitRun(level.id, nick, activeProgram, vehicle, tab === 'blocks' ? undefined : { lang: tab, code: text });
+    if (!isAdmin && typedNick) localStorage.setItem(NICK_KEY, typedNick);
+    const res = await submitRun(level.id, effectiveNick, activeProgram, vehicle, tab === 'blocks' ? undefined : { lang: tab, code: text });
     setSubmitted(res);
     setSubmitting(false);
     loadBoard();
@@ -262,6 +271,24 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
     });
   }, [finished, result, level.id]);
 
+  // Save automatically. Admin: any run that beats the current record is stored as Albert's record.
+  // Players: only when they opted in and have a valid nickname, and only for a personal best.
+  useEffect(() => {
+    if (!(finished && result?.solved) || submitted || submitting || autoDone.current === result) return;
+    const t = totalOf(result);
+    if (isAdmin) {
+      const rec = board?.record;
+      if (rec && !rec.par && t >= totalOf(rec)) return;
+    } else {
+      if (!autoPost || !nickOk) return;
+      const prev = done[level.id];
+      if (prev && prev <= t) return;
+    }
+    autoDone.current = result;
+    submit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished, result]);
+
   const status = playing ? 'Running' : finished && result ? (result.solved ? 'Cleared' : 'Not finished') : 'Ready';
 
   const panel = 'rounded-lg border border-white/10 bg-[#1b1c20]';
@@ -282,7 +309,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             {isAdmin && (
-              <span className="rounded border border-[#ff6a2b]/50 px-2 py-1 text-xs text-[#ff9a6b]">Admin: your runs set Albert's record</span>
+              <span className="rounded border border-[#ff6a2b]/50 px-2 py-1 text-xs text-[#ff9a6b]">Admin: your best runs are saved as Albert's record automatically</span>
             )}
             <ShareButton
               variant="outline"
@@ -380,7 +407,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
                       variant="ghost"
                       label="Challenge a friend with this score"
                       title="Beat Albert"
-                      url={challengeUrl(level.id, { beat: Math.round(total! * 10), from: nick })}
+                      url={challengeUrl(level.id, { beat: Math.round(total! * 10), from: effectiveNick })}
                       text={`I cleared "${level.name}" with a score of ${total!.toFixed(1)} in Albert's robot game. Can you beat it?`}
                       className="ml-1 mt-3 align-middle [&>button]:text-[#ffb08a]"
                     />
@@ -391,18 +418,29 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
                             value={nick}
                             onChange={(e) => setNick(e.target.value)}
                             maxLength={16}
-                            placeholder="Nickname"
+                            placeholder={`Nickname (or ${visitorName})`}
                             aria-label="Nickname"
-                            className="w-40 rounded-md border border-white/20 bg-[#121316] px-3 py-2 text-sm outline-none focus:border-[#ff6a2b]"
+                            className="w-52 rounded-md border border-white/20 bg-[#121316] px-3 py-2 text-sm outline-none focus:border-[#ff6a2b]"
                           />
                         )}
                         <button
-                          disabled={submitting || (!isAdmin && nick.trim().length < 2)}
+                          disabled={submitting || (!isAdmin && !nickOk)}
                           className="inline-flex items-center gap-2 rounded-md bg-[#ece8df] px-4 py-2 text-sm font-semibold text-[#121316] disabled:opacity-40"
                         >
                           <Trophy size={14} /> {submitting ? 'Submitting…' : isAdmin ? 'Set my record' : 'Post to leaderboard'}
                         </button>
                       </form>
+                    )}
+                    {!isAdmin && (
+                      <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs text-[#ece8df]/65">
+                        <input
+                          type="checkbox"
+                          checked={autoPost}
+                          onChange={(e) => { setAutoPost(e.target.checked); localStorage.setItem(AUTOPOST_KEY, e.target.checked ? '1' : '0'); }}
+                          className="accent-[#ff6a2b]"
+                        />
+                        Post my future personal bests automatically as {effectiveNick}
+                      </label>
                     )}
                     {submitted && (
                       <p className={`mt-2 text-sm ${submitted.saved ? 'text-emerald-300' : 'text-rose-300'}`}>
