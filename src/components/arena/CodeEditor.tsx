@@ -51,14 +51,14 @@ const CodeEditor: React.FC<Props> = ({ lang, value, onChange, error, blocks, dis
   const indent = lang === 'python' ? '    ' : '  ';
   const lines = value.split('\n').length;
 
-  const insert = (text: string) => {
+  const insert = (text: string, inline = false) => {
     const el = ref.current;
     if (!el) return onChange(value + text);
     const start = el.selectionStart ?? value.length;
     const end = el.selectionEnd ?? value.length;
-    // start on a fresh line if we are mid-line
+    // start on a fresh line if we are mid-line (sensors go inline, right where the cursor is)
     const before = value.slice(0, start);
-    const lead = before.length && !before.endsWith('\n') ? '\n' : '';
+    const lead = !inline && before.length && !before.endsWith('\n') ? '\n' : '';
     const next = before + lead + text + value.slice(end);
     onChange(next);
     requestAnimationFrame(() => {
@@ -100,6 +100,31 @@ const CodeEditor: React.FC<Props> = ({ lang, value, onChange, error, blocks, dis
         >
           <FileDown size={12} /> Start from my blocks
         </button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 text-[11px] uppercase tracking-wide text-[#ece8df]/45">Sensors</span>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => insert(lang === 'python' ? 'not ' : '!', true)}
+          title="Flip a sensor: true becomes false"
+          className="rounded-md border border-white/15 bg-[#1d1f23] px-2 py-1 font-mono text-[11px] text-[#ece8df]/85 hover:bg-[#26282d] disabled:opacity-40"
+        >
+          {lang === 'python' ? 'not' : '!'}
+        </button>
+        {Object.entries(SENSORS[lang]).map(([k, code]) => (
+          <button
+            key={k}
+            type="button"
+            disabled={disabled}
+            onClick={() => insert(code, true)}
+            title={`${COND_DOCS[k]} (needs the Sensor part)`}
+            className="rounded-md border border-[#ff6a2b]/30 bg-[#1d1f23] px-2 py-1 font-mono text-[11px] text-[#ffb08a] hover:bg-[#26282d] disabled:opacity-40"
+          >
+            {code}
+          </button>
+        ))}
       </div>
 
       <div className="relative overflow-hidden rounded-md border border-white/10 bg-[#121316]">
