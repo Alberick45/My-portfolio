@@ -19,6 +19,8 @@ import { getLevel } from '../../../shared/game/levels';
 import { BLOCK_WEIGHT, countBlocks, formatTime, neededParts, partsCost, simulate, totalOf, validateProgram, type Node, type SimResult, type Vehicle } from '../../../shared/game/engine';
 import LevelPicker, { nextId } from './LevelPicker';
 import Garage from './Garage';
+import ShareButton from '../ShareButton';
+import { challengeUrl, readChallenge } from '../../lib/share';
 import { fetchBoard, removeEntry, submitRun, type BoardData, type SubmitResult } from '../../lib/game';
 
 const NICK_KEY = 'arena_nick';
@@ -58,7 +60,16 @@ interface Props {
 }
 
 const ArenaPage: React.FC<Props> = ({ onExit }) => {
+  // A shared link (?level=c12&beat=234&from=Ama) opens that level with a challenge banner.
+  const [challenge, setChallenge] = useState(() => {
+    const c = readChallenge();
+    return c && getLevel(c.level) ? c : null;
+  });
+  useEffect(() => {
+    if (window.location.search) window.history.replaceState({}, '', window.location.pathname);
+  }, []);
   const [levelId, setLevelId] = useState(() => {
+    if (challenge) return challenge.level;
     const saved = localStorage.getItem(LEVEL_KEY) || 'l1';
     return getLevel(saved) ? saved : 'l1';
   });
@@ -266,10 +277,31 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
               parts on your vehicle. Loops beat copy-paste and a lean vehicle beats a loaded one. Lowest score wins.
             </p>
           </div>
-          {isAdmin && (
-            <span className="rounded border border-[#ff6a2b]/50 px-2 py-1 text-xs text-[#ff9a6b]">Admin: your runs set Albert's record</span>
-          )}
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {isAdmin && (
+              <span className="rounded border border-[#ff6a2b]/50 px-2 py-1 text-xs text-[#ff9a6b]">Admin: your runs set Albert's record</span>
+            )}
+            <ShareButton
+              variant="outline"
+              align="right"
+              label="Challenge a friend"
+              title="Beat Albert"
+              url={challengeUrl(level.id, { beat: record ? totalOf(record) : undefined })}
+              text={`Can you beat Albert's robot on "${level.name}"? ${record ? `Score to beat: ${(totalOf(record) / 10).toFixed(1)}.` : ''} Program it with blocks, Python or Arduino C.`}
+              className="[&>button]:px-3 [&>button]:py-2 [&>button]:text-sm"
+            />
+          </div>
         </header>
+
+        {challenge && challenge.level === level.id && (
+          <div role="note" className="flex items-start justify-between gap-3 rounded-xl border border-[#ff6a2b]/40 bg-[#ff6a2b]/10 px-4 py-3 text-sm">
+            <p className="text-[#ece8df]/90">
+              <b className="text-[#ffb08a]">{challenge.from || 'A friend'}</b> challenged you on <b>{level.name}</b>
+              {challenge.beat ? <> and posted <b className="text-white">{(challenge.beat / 10).toFixed(1)}</b>. Finish with a lower score to beat it.</> : '. See how low you can score.'}
+            </p>
+            <button onClick={() => setChallenge(null)} aria-label="Dismiss challenge" className="shrink-0 text-[#ece8df]/60 hover:text-white">×</button>
+          </div>
+        )}
 
         <LevelPicker levelId={level.id} onSelect={setLevelId} done={done} />
 
@@ -341,6 +373,14 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
                         Next level →
                       </button>
                     )}
+                    <ShareButton
+                      variant="ghost"
+                      label="Challenge a friend with this score"
+                      title="Beat Albert"
+                      url={challengeUrl(level.id, { beat: Math.round(total! * 10), from: nick })}
+                      text={`I cleared "${level.name}" with a score of ${total!.toFixed(1)} in Albert's robot game. Can you beat it?`}
+                      className="ml-1 mt-3 align-middle [&>button]:text-[#ffb08a]"
+                    />
                     {!submitted?.saved && (
                       <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="mt-3 flex flex-wrap items-center gap-2">
                         {!isAdmin && (

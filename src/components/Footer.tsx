@@ -1,5 +1,7 @@
 import React from 'react';
 import { Heart, Github, Linkedin, Mail, Cpu, Terminal, Compass } from 'lucide-react';
+import ShareButton from './ShareButton';
+import { siteUrl, PORTFOLIO_TEXT } from '../lib/share';
 
 interface FooterProps {
   onNavigateSection?: (sectionId: string) => void;
@@ -42,6 +44,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
               Albert is a builder of physical micro-systems, CAD assemblies, and responsive interfaces.
               This site documents projects, build logs, and what I learned making them.
             </p>
+            <ShareButton variant="outline" label="Share this portfolio" url={siteUrl()} text={PORTFOLIO_TEXT} className="[&>button]:px-4 [&>button]:py-2 [&>button]:text-sm" />
             <div className="flex space-x-3 pt-1">
               <a
                 href="https://github.com/Alberick45"

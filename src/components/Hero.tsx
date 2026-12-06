@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Download, Gamepad2, ChevronDown } from 'lucide-react';
 import { PROFILE } from '../config/siteContent';
 import LiveRobot from './motion/LiveRobot';
+import ShareButton from './ShareButton';
+import { siteUrl, PORTFOLIO_TEXT } from '../lib/share';
 
 const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -128,6 +130,7 @@ const Hero: React.FC = () => {
             >
               <Gamepad2 size={17} /> Try to beat my robot
             </a>
+            <ShareButton variant="ghost" label="Share this site" url={siteUrl()} text={PORTFOLIO_TEXT} />
           </div>
         </div>
 

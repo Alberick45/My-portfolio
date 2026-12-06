@@ -3,6 +3,8 @@ import { Terminal, Bot, Gamepad2, X, Download, ExternalLink, Mail, Github, Linke
 import Alverri from './Alverri';
 import BootSequence, { bootAlreadySeen } from './BootSequence';
 import SerialMonitor from './SerialMonitor';
+import ShareButton from '../ShareButton';
+import { siteUrl, PORTFOLIO_TEXT } from '../../lib/share';
 import { useVisitCount } from '../../lib/visits';
 import ModeSwitch, { type Mode } from '../ModeSwitch';
 import {
@@ -345,6 +347,7 @@ const SystemBoard: React.FC<Props> = ({ onMode, onOpenTerminal }) => {
           >
             <Gamepad2 size={13} /> <span className="whitespace-nowrap">BEAT ALBERT</span>
           </a>
+          <ShareButton variant="icon" align="right" label="Share this portfolio" url={siteUrl()} text={PORTFOLIO_TEXT} />
           <button
             onClick={onOpenTerminal}
             aria-label="Open terminal"
