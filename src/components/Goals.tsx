@@ -267,7 +267,7 @@ const Goals: React.FC = () => {
                 {lane.items.map((item, idx) => (
                   <div 
                     key={idx} 
-                    className={`panel-workshop p-4.5 rounded-xl border-sky-500/10 flex flex-col justify-between space-y-3 hover:border-sky-500/30 transition-all ${
+                    className={`panel-workshop p-5 rounded-xl border-sky-500/10 flex flex-col justify-between space-y-3 hover:border-sky-500/30 transition-all ${
                       item.status === 'active' ? 'border-sky-500/30 bg-sky-500/5' : ''
                     }`}
                   >

@@ -54,7 +54,7 @@ const Header: React.FC<HeaderProps> = ({ onOpenTerminal, onNavigateSection, onSw
   return (
     <header className={`fixed w-full z-50 transition-all duration-300 font-mono-tech ${
       isScrolled 
-        ? 'bg-slate-950/80 backdrop-blur-md border-b border-sky-950 py-2' 
+        ? 'bg-slate-950/80 backdrop-blur-md border-b border-white/5 py-2' 
         : 'bg-transparent py-4'
     }`}>
       <div className="container mx-auto px-4 md:px-6">
@@ -72,14 +72,14 @@ const Header: React.FC<HeaderProps> = ({ onOpenTerminal, onNavigateSection, onSw
           {/* Mobile menu button */}
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden text-sky-400 hover:text-white"
+            className="lg:hidden text-sky-400 hover:text-white"
             aria-label="Toggle menu"
           >
             {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
           
           {/* Desktop menu */}
-          <div className="hidden md:flex items-center space-x-6">
+          <div className="hidden lg:flex items-center space-x-6">
             <a href="/#" onClick={(e) => handleNavClick('home', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Home</a>
             <a href="/#about" onClick={(e) => handleNavClick('about', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">About</a>
             <a href="/#workshop" onClick={(e) => handleNavClick('workshop', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Workshop</a>
@@ -116,7 +116,7 @@ const Header: React.FC<HeaderProps> = ({ onOpenTerminal, onNavigateSection, onSw
         
         {/* Mobile menu */}
         {isMenuOpen && (
-          <div className="md:hidden mt-2 bg-slate-900 border border-sky-950/80 rounded-xl p-4 flex flex-col space-y-3.5 shadow-2xl">
+          <div className="lg:hidden mt-2 bg-slate-900 border border-sky-950/80 rounded-xl p-4 flex flex-col space-y-3.5 shadow-2xl">
             <a href="/#" onClick={(e) => handleNavClick('home', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Home</a>
             <a href="/#about" onClick={(e) => handleNavClick('about', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">About</a>
             <a href="/#workshop" onClick={(e) => handleNavClick('workshop', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Workshop</a>

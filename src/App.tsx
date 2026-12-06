@@ -7,6 +7,11 @@ import Goals from './components/Goals';
 import Blog from './components/Blog';
 import Contact from './components/Contact';
 import CvSection from './components/CvSection';
+import Showcase from './components/Showcase';
+import Journey from './components/Journey';
+import TechMarquee from './components/motion/TechMarquee';
+import ScrollChrome from './components/motion/ScrollChrome';
+import { useScrollFX } from './components/motion/useScrollFX';
 import Footer from './components/Footer';
 import TerminalConsole from './components/TerminalConsole';
 import SystemBoard from './components/system/SystemBoard';
@@ -70,21 +75,12 @@ function PortfolioApp() {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  // Fade classic sections in as they scroll into view.
-  useEffect(() => {
-    if (mode !== 'classic' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const els = Array.from(document.querySelectorAll<HTMLElement>('main > section:not(#home)'));
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('reveal-active'); io.unobserve(e.target); } }),
-      { threshold: 0.08 },
-    );
-    els.forEach((el) => { el.classList.add('reveal-element'); io.observe(el); });
-    return () => io.disconnect();
-  }, [mode, currentPath]);
+  const route = currentPath.replace(/\/+$/, '').toLowerCase() || '/';
+
+  // Scroll effects for the classic pages (home sections and the journal page).
+  useScrollFX((mode === 'classic' && route === '/') || route === '/journal', `${route}:${mode}`);
 
   const terminal = <TerminalConsole isOpen={isTerminalOpen} onClose={() => setIsTerminalOpen(false)} onMode={changeMode} />;
-
-  const route = currentPath.replace(/\/+$/, '').toLowerCase() || '/';
 
   if (route === '/arena') {
     return (
@@ -137,7 +133,10 @@ function PortfolioApp() {
       />
       <main>
         <Hero />
+        <TechMarquee />
+        <Showcase />
         <About />
+        <Journey />
         <Projects />
         <Blog teaser={true} />
         <Goals />
@@ -145,6 +144,7 @@ function PortfolioApp() {
         <CvSection />
       </main>
       <Footer onNavigateSection={scrollToSection} />
+      <ScrollChrome />
       {terminal}
     </div>
   );

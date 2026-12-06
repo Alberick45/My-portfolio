@@ -231,7 +231,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
             <div className="space-y-4">
 
               {/* Email */}
-              <div className="panel-workshop p-4.5 rounded-xl border-sky-500/10 flex items-start">
+              <div className="panel-workshop p-5 rounded-xl border-sky-500/10 flex items-start">
                 <div className="p-2.5 bg-sky-950/50 rounded-lg border border-sky-500/20 mr-4">
                   <Mail size={16} className="text-sky-400" />
                 </div>
@@ -245,7 +245,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
               </div>
 
               {/* Phone */}
-              <div className="panel-workshop p-4.5 rounded-xl border-sky-500/10 flex items-start">
+              <div className="panel-workshop p-5 rounded-xl border-sky-500/10 flex items-start">
                 <div className="p-2.5 bg-sky-950/50 rounded-lg border border-sky-500/20 mr-4">
                   <Phone size={16} className="text-sky-400" />
                 </div>
@@ -259,7 +259,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
               </div>
 
               {/* Location */}
-              <div className="panel-workshop p-4.5 rounded-xl border-sky-500/10 flex items-start">
+              <div className="panel-workshop p-5 rounded-xl border-sky-500/10 flex items-start">
                 <div className="p-2.5 bg-sky-950/50 rounded-lg border border-sky-500/20 mr-4">
                   <MapPin size={16} className="text-sky-400" />
                 </div>

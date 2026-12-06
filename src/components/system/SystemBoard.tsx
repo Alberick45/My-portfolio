@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Terminal, Bot, Gamepad2, X, Download, ExternalLink, Mail, Github, Linkedin, Copy, Check } from 'lucide-react';
 import Alverri from './Alverri';
+import BootSequence, { bootAlreadySeen } from './BootSequence';
+import SerialMonitor from './SerialMonitor';
 import { useVisitCount } from '../../lib/visits';
 import ModeSwitch, { type Mode } from '../ModeSwitch';
 import {
@@ -249,6 +251,9 @@ const CvPanel = () => (
 // ---------------------------------------------------------------------------
 const SystemBoard: React.FC<Props> = ({ onMode, onOpenTerminal }) => {
   const desktop = useIsDesktop();
+  const [booted, setBooted] = useState(bootAlreadySeen);
+  const tilt = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const visits = useVisitCount();
   const [active, setActive] = useState<PanelId | null>(null);
   const [hover, setHover] = useState<PanelId | null>(null);
@@ -266,6 +271,18 @@ const SystemBoard: React.FC<Props> = ({ onMode, onOpenTerminal }) => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [active]);
+
+  // The probe glow follows the cursor; the board leans a few degrees towards it.
+  const onProbe = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduced || e.pointerType !== 'mouse') return;
+    const r = root.current?.getBoundingClientRect();
+    if (!r) return;
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    root.current?.style.setProperty('--px', `${e.clientX - r.left}px`);
+    root.current?.style.setProperty('--py', `${e.clientY - r.top}px`);
+    if (tilt.current) tilt.current.style.transform = `perspective(1400px) rotateX(${(-y * 3).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg)`;
+  };
 
   const activeMeta = PANELS.find((p) => p.id === active);
   const switchClassic = (id?: string) => {
@@ -285,7 +302,14 @@ const SystemBoard: React.FC<Props> = ({ onMode, onOpenTerminal }) => {
   };
 
   return (
-    <div className="relative min-h-[100dvh] overflow-hidden bg-[#050c0b] text-[#e8dcc0]">
+    <div
+      ref={root}
+      onPointerMove={onProbe}
+      className={`relative min-h-[100dvh] overflow-hidden bg-[#050c0b] pb-8 text-[#e8dcc0] ${booted ? 'sys-ready' : ''}`}
+    >
+      {!booted && <BootSequence onDone={() => setBooted(true)} />}
+      <div className="sys-probe pointer-events-none absolute inset-0" />
+      <SerialMonitor visits={visits} />
       {/* PCB base: fine grid + soft vignette */}
       <div
         className="pointer-events-none absolute inset-0"
@@ -334,7 +358,7 @@ const SystemBoard: React.FC<Props> = ({ onMode, onOpenTerminal }) => {
 
       {desktop ? (
         <main className="relative mx-auto w-full max-w-[1280px] px-4 pb-10">
-          <div className="relative" style={{ aspectRatio: '1200 / 700' }}>
+          <div ref={tilt} className="sys-tilt relative" style={{ aspectRatio: '1200 / 700' }}>
             <svg
               viewBox="0 0 1200 700"
               className="absolute inset-0 h-full w-full"
@@ -489,7 +513,8 @@ const SystemBoard: React.FC<Props> = ({ onMode, onOpenTerminal }) => {
                     onMouseLeave={() => setHover(null)}
                     onFocus={() => setHover(p.id)}
                     onBlur={() => setHover(null)}
-                    style={{ cursor: 'pointer', outline: 'none' }}
+                    className="mod-in"
+                    style={{ cursor: 'pointer', outline: 'none', animationDelay: `${0.25 + i * 0.12}s` }}
                   >
                     <rect
                       x={s.x}
@@ -534,15 +559,15 @@ const SystemBoard: React.FC<Props> = ({ onMode, onOpenTerminal }) => {
           </div>
         </main>
       ) : (
-        <main className="relative px-4 pb-24">
+        <main className="relative px-4 pb-44">
           <div className="mx-auto mb-5 max-w-2xl rounded-xl border-2 border-[#c9a24b] bg-[#0a1412] p-5 text-center">
             <p className="font-serif text-3xl tracking-[0.3em] text-[#c9a24b]">ALBERT</p>
             <p className="font-mono text-[11px] tracking-[0.3em] text-[#e8dcc0]/80">BAIDEN-AMISSAH</p>
             <p className="mt-2 font-mono text-[10px] tracking-[0.25em] text-[#3fb8a0]">EMBEDDED · WEB · IoT</p>
           </div>
           <ul className="mx-auto grid max-w-2xl gap-2 sm:grid-cols-2">
-            {PANELS.map((p) => (
-              <li key={p.id}>
+            {PANELS.map((p, i) => (
+              <li key={p.id} className="mod-in-li" style={{ animationDelay: `${0.15 + i * 0.08}s` }}>
                 <button
                   onClick={() => setActive(p.id)}
                   className="flex w-full items-center gap-4 rounded-lg border border-[#c9a24b]/60 bg-[#0b1815] px-4 py-3 text-left"

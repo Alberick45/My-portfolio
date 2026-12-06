@@ -254,7 +254,7 @@ const Alverri: React.FC<AlverriProps> = ({ wander, onPanel, onMode, callSignal }
         <div
           role="dialog"
           aria-label="Alverri assistant"
-          className="fixed z-40 right-3 bottom-24 md:right-6 md:bottom-28 w-[min(92vw,22rem)] rounded-xl border border-[#c9a24b]/50 bg-[#0b1513]/95 shadow-[0_20px_60px_rgba(0,0,0,0.7)] backdrop-blur font-mono"
+          className="fixed z-40 inset-x-3 bottom-24 md:inset-x-auto md:right-6 md:bottom-28 md:w-[22rem] rounded-xl border border-[#c9a24b]/50 bg-[#0b1513]/95 shadow-[0_20px_60px_rgba(0,0,0,0.7)] backdrop-blur font-mono"
         >
           <div className="flex items-center justify-between border-b border-[#c9a24b]/25 px-3 py-2">
             <span className="text-[11px] tracking-[0.25em] text-[#c9a24b]">ALVERRI // LOCAL</span>
@@ -262,7 +262,7 @@ const Alverri: React.FC<AlverriProps> = ({ wander, onPanel, onMode, callSignal }
               <X size={14} />
             </button>
           </div>
-          <div ref={logRef} className="max-h-56 overflow-y-auto px-3 py-2 space-y-2 text-[12px] leading-relaxed">
+          <div ref={logRef} className="max-h-40 md:max-h-56 overflow-y-auto px-3 py-2 space-y-2 text-[12px] leading-relaxed">
             {msgs.map((m, i) => (
               <p
                 key={i}

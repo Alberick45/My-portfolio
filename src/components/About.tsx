@@ -162,19 +162,17 @@ const About: React.FC<AboutProps> = ({ onOpenModal }) => {
                       <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.22" xChannelSelector="R" yChannelSelector="G" />
                     </filter>
                     {/* Bounding box relative mask */}
+                    {/* Soft vertical feather: colour rises from the top as you scroll, no hard edge */}
+                    <linearGradient id="reveal-feather" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset={Math.max(0, scrollProgress * 1.35 - 0.35)} stopColor="white" />
+                      <stop offset={Math.min(1, scrollProgress * 1.35)} stopColor="black" />
+                    </linearGradient>
                     <mask id="liquid-mask" maskContentUnits="objectBoundingBox">
                       <rect width="1" height="1" fill="black" />
 
                       {/* Scroll-driven liquid reveal for touch/mobile screens */}
                       {isTouchDevice && scrollProgress > 0 && (
-                        <rect
-                          x="0"
-                          y="0"
-                          width="1"
-                          height={scrollProgress}
-                          fill="white"
-                          filter="url(#acid-distortion)"
-                        />
+                        <rect x="0" y="0" width="1" height="1" fill="url(#reveal-feather)" />
                       )}
 
                       {/* Active fluid trail circles */}

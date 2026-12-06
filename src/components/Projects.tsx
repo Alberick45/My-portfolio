@@ -348,7 +348,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 lg:gap-8 lg:[&>*]:col-span-2 lg:[&>*:nth-last-child(2):nth-child(3n+1)]:col-span-3 lg:[&>*:last-child:nth-child(3n+2)]:col-span-3 lg:[&>*:last-child:nth-child(3n+1)]:col-span-6">
               {projects.map((project) => (
                 <div 
                   key={project.id}
@@ -551,7 +551,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-[10px] font-mono-tech text-slate-500">{evt.date}</span>
                               {evt.milestone && (
-                                <span className="text-[8px] bg-amber-500/10 border border-amber-500/20 text-amber-400 px-1.5 py-0.2 rounded font-mono-tech font-bold uppercase tracking-wider">
+                                <span className="text-[8px] bg-amber-500/10 border border-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded font-mono-tech font-bold uppercase tracking-wider">
                                   MILESTONE
                                 </span>
                               )}

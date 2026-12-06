@@ -5,7 +5,7 @@ import { PROFILE } from '../config/siteContent';
 const CvSection: React.FC = () => (
   <section id="cv" className="relative border-t border-sky-950/40 bg-blueprint-grid bg-[#121316] py-20">
     <div className="container mx-auto px-4 md:px-6">
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto">
         <div className="mb-6 flex items-center gap-3 font-mono-tech">
           <FileText className="text-sky-400" size={22} />
           <h2 className="text-2xl font-bold tracking-wide text-slate-100">Résumé</h2>

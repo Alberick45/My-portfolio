@@ -626,7 +626,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
         )}
 
         {/* Posts Grid */}
-        <div className={`grid grid-cols-1 ${teaser ? 'md:grid-cols-2 max-w-4xl mx-auto' : 'md:grid-cols-3'} gap-8 ${isAdminLoggedIn ? 'pt-20' : ''}`}>
+        <div className={`grid grid-cols-1 ${teaser ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-8 ${isAdminLoggedIn ? 'pt-20' : ''}`}>
           {shown.map((post) => (
             <div 
               key={post.id} 
