@@ -20,13 +20,13 @@
   accent-color: "#000",
   font: "New Computer Modern",
   paper: "us-letter",
-  font-size: 9pt,
+  font-size: 8.8pt,
   author-position: center,
   personal-info-position: center,
 )
 
 == Summary
-Fourth-year Computer Science & Engineering student and former IoT Head at Aaenics, building across embedded firmware, web and mobile. Has taken ideas from CAD and prototype to working systems, including a fingerprint-secured vending controller and ThoughtHolder, an encrypted Flutter capture app. Seeking an internship in embedded web development, software development or IoT.
+Fourth-year Computer Science & Engineering student and former IoT Head at Aaenics, building across embedded firmware, web and mobile. Has taken ideas from CAD and prototype to working systems, including a fingerprint-secured vending controller, ThoughtHolder (an encrypted Flutter capture app) and a 3D robot-programming game with a server-verified leaderboard. Seeking an internship in embedded web development, software development or IoT.
 
 == Education
 #edu(
@@ -44,7 +44,7 @@ Fourth-year Computer Science & Engineering student and former IoT Head at Aaenic
   location: "Ghana",
   dates: "Aug 2025 - Sep 2025",
 )
-- Diagnosed and repaired faults in IT hardware and peripherals through component-level testing at a national power-transmission utility.
+- Diagnosed and repaired IT hardware and peripheral faults through component-level testing at a national power utility.
 - Carried out preventive maintenance and worked with IT teams to keep systems reliable. // TODO: add one number if you have it (machines serviced, tickets closed, etc.)
 
 == Projects
@@ -54,6 +54,13 @@ Fourth-year Computer Science & Engineering student and former IoT Head at Aaenic
 )
 - Built an ESP32 vending controller with keypad entry and fingerprint verification for secure automated dispensing.
 - Added a web dashboard showing live inventory and system telemetry. Complete and open to orders.
+
+#project(
+  name: "Developer",
+  role: "Portfolio and Beat Albert: Robot-Programming Game",
+)
+- Built a React/TypeScript site with a 3D (three.js) game: 111 levels, a vehicle garage, and programming by blocks, Python or Arduino C. Directed and tested by me, built with Claude Code.
+- Wrote a deterministic simulator shared by browser and server, with safe Python/C parsers (no code is executed). The Vercel/Redis API re-runs every submitted program, so leaderboard scores cannot be faked.
 
 #project(
   name: "Developer",
@@ -69,12 +76,6 @@ Fourth-year Computer Science & Engineering student and former IoT Head at Aaenic
 - Software side is nearly complete: an ESP32 desk device that syncs study sessions to Supabase, with Pomodoro timing and subject tags. Hardware integration is next.
 
 #project(
-  name: "Developer",
-  role: "Alverri: Local Companion (Paused)",
-)
-- Wrote the full Software Design Document and prototyped the software for a local companion device; paused before hardware integration.
-
-#project(
   name: "Designer",
   role: "Emergency Hygiene Station (Autodesk Designathon)",
 )
@@ -82,7 +83,7 @@ Fourth-year Computer Science & Engineering student and former IoT Head at Aaenic
 
 == Skills
 - *Languages:* Python, C++, JavaScript/TypeScript, SQL, PHP, HTML/CSS
-- *Web & Backend:* React, Next.js, FastAPI, REST APIs, Supabase, MySQL, MongoDB, Vite
+- *Web & Backend:* React, Next.js, FastAPI, REST APIs, Supabase, MySQL, MongoDB, Vite, three.js, Vercel serverless, Redis
 - *Embedded & IoT:* ESP32, Arduino, PlatformIO, LoRa, ESP-NOW, sensors, servo/stepper motors
 - *Tools:* Git/GitHub, Fusion 360, Linux (WSL, Kali)
 
@@ -94,10 +95,7 @@ Fourth-year Computer Science & Engineering student and former IoT Head at Aaenic
 - Member of Google Developer Groups (GDG), UMaT chapter.
 
 == Certifications & Awards
-- *Best Notebook Award*, Ghana Robotics Competition (GRC) 2025
-- *Ghana Robotics Competition (GRC)* participation certificate
-- *Basic Ethical Hacking Certificate*
+- *Best Notebook Award*, Ghana Robotics Competition (GRC) 2025 (plus participation certificate)
 - *1st Place, UMaT Hackathon*, Smart City Builders Challenge: traffic congestion prediction with Random Forest / Gradient Boosting
-- *3rd Place, Goldfields Innovation Fair Hackathon* (2025)
-- *3rd Place (onsite), Yango Competition* (2025), time and traffic challenge
-- *UMaT Hult Prize*, participant
+- *3rd Place*, Goldfields Innovation Fair Hackathon (2025); *3rd Place (onsite)*, Yango Competition (2025)
+- *Basic Ethical Hacking Certificate*; *UMaT Hult Prize*, participant
