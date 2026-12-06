@@ -20,6 +20,7 @@ import { BLOCK_WEIGHT, countBlocks, formatTime, neededParts, partsCost, simulate
 import LevelPicker, { nextId } from './LevelPicker';
 import Garage from './Garage';
 import ShareButton from '../ShareButton';
+import AdminAlerts from './AdminAlerts';
 import { challengeUrl, readChallenge } from '../../lib/share';
 import { getVisitorNumber } from '../../lib/visits';
 import { fetchBoard, removeEntry, submitRun, type BoardData, type SubmitResult } from '../../lib/game';
@@ -332,6 +333,8 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
             <button onClick={() => setChallenge(null)} aria-label="Dismiss challenge" className="shrink-0 text-[#ece8df]/60 hover:text-white">×</button>
           </div>
         )}
+
+        {isAdmin && <AdminAlerts onOpenLevel={setLevelId} />}
 
         <LevelPicker levelId={level.id} onSelect={setLevelId} done={done} />
 

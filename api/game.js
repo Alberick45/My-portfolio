@@ -51,34 +51,70 @@ async function board(c, level) {
   return { top, record, total };
 }
 
-async function sendAlert({ nick, level, result, record }) {
+// Sends one email through Resend. Never throws; returns { ok, error } so the reason can be shown to the admin.
+async function sendMail(subject, text) {
   const key = process.env.RESEND_API_KEY;
   const to = process.env.ALERT_EMAIL;
-  if (!key || !to) return false;
+  if (!key) return { ok: false, error: 'RESEND_API_KEY is not set in Vercel.' };
+  if (!to) return { ok: false, error: 'ALERT_EMAIL is not set in Vercel.' };
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: 'Arena <onboarding@resend.dev>',
-        to: [to],
-        subject: `${nick} beat your record on "${level.name}"`,
-        text:
-          `${nick} just beat the record on ${level.name}.\n\n` +
-          `Their run: score ${(totalOf(result) / 10).toFixed(1)} (${(result.time / 10).toFixed(1)} s, ${result.blocks} blocks)\n` +
-          `Record:    score ${(totalOf(record) / 10).toFixed(1)} (${(record.time / 10).toFixed(1)} s, ${record.blocks} blocks, ${record.par ? 'par' : 'yours'})\n\n` +
-          `Log in and take it back.`,
-      }),
+      body: JSON.stringify({ from: 'Arena <onboarding@resend.dev>', to: [to], subject, text }),
     });
-    return r.ok;
-  } catch {
-    return false;
+    if (r.ok) return { ok: true };
+    const body = await r.text().catch(() => '');
+    let msg = body;
+    try { msg = JSON.parse(body).message || body; } catch { /* keep raw */ }
+    return { ok: false, error: `Resend ${r.status}: ${String(msg).slice(0, 220)}` };
+  } catch (e) {
+    return { ok: false, error: 'Could not reach Resend.' };
   }
 }
+
+function sendAlert({ nick, level, result, record }) {
+  return sendMail(
+    `${nick} beat your record on "${level.name}"`,
+    `${nick} just beat the record on ${level.name}.
+
+` +
+      `Their run: score ${(totalOf(result) / 10).toFixed(1)} (${(result.time / 10).toFixed(1)} s, ${result.blocks} blocks)
+` +
+      `Record:    score ${(totalOf(record) / 10).toFixed(1)} (${(record.time / 10).toFixed(1)} s, ${record.blocks} blocks, ${record.par ? 'par' : 'yours'})
+
+` +
+      `Open the arena while logged in and take it back.`,
+  );
+}
+
+const maskEmail = (e) => (e ? e.replace(/^(.).*(@.*)$/, '$1***$2') : null);
+
+const isAdminReq = (req) => {
+  const expected = process.env.ADMIN_TOKEN;
+  const supplied = String(req.headers['authorization'] || '').replace(/^Bearer /, '');
+  return !!(expected && supplied && safeEqual(supplied, expected));
+};
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const c = cfg();
+
+  if (req.method === 'GET' && req.query?.alerts) {
+    // Admin only: recent "someone beat your record" events and whether email is set up.
+    if (!isAdminReq(req)) return res.status(401).json({ detail: 'Unauthorized' });
+    let alerts = [];
+    if (c) {
+      try {
+        alerts = (await cmd(c, ['LRANGE', 'game:alerts', 0, 29])).map((x) => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean);
+      } catch { /* storage hiccup: show an empty list */ }
+    }
+    return res.status(200).json({
+      storage: !!c,
+      email: { key: !!process.env.RESEND_API_KEY, to: !!process.env.ALERT_EMAIL, toMasked: maskEmail(process.env.ALERT_EMAIL) },
+      alerts,
+    });
+  }
 
   if (req.method === 'GET') {
     const level = getLevel(String(req.query?.level || ''));
@@ -107,6 +143,12 @@ export default async function handler(req, res) {
   }
 
   if (req.method !== 'POST') return res.status(405).json({ detail: 'Method not allowed' });
+
+  if (req.body?.test === 'email') {
+    if (!isAdminReq(req)) return res.status(401).json({ detail: 'Unauthorized' });
+    const r = await sendMail('Arena test email', 'If you can read this, record alerts will reach you.');
+    return res.status(200).json(r);
+  }
 
   const { level: levelId, nickname, lang, code } = req.body || {};
   let { program } = req.body || {};
@@ -168,7 +210,19 @@ export default async function handler(req, res) {
     const rank = (await cmd(c, ['ZRANK', key, nick])) + 1;
     const beatRecord = !isAdmin && improved && result.score < before.record.score;
     let alerted = false;
-    if (beatRecord) alerted = await sendAlert({ nick, level, result, record: before.record });
+    if (beatRecord) {
+      // Log first so the on-site alert works even when email is not set up or fails.
+      const mail = await sendAlert({ nick, level, result, record: before.record });
+      alerted = mail.ok;
+      try {
+        await cmd(c, ['LPUSH', 'game:alerts', JSON.stringify({
+          t: Date.now(), nick, level: level.id, name: level.name,
+          score: totalOf(result), record: totalOf(before.record), par: !!before.record.par,
+          emailed: mail.ok, error: mail.ok ? undefined : mail.error,
+        })]);
+        await cmd(c, ['LTRIM', 'game:alerts', 0, 49]);
+      } catch { /* logging must never break a submission */ }
+    }
     return res.status(200).json({
       ...summary,
       saved: true,

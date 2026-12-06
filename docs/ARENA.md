@@ -180,8 +180,12 @@ model shows its parts (gripper arms, plow blade, sensor mast, turbo wheels and s
   only then stores it. No score is ever taken from the client.
 - **Albert's record**: after logging in as admin (`sudo` in the site terminal), runs submitted from `/arena` are
   stored under the nickname `ALBERT`. That score becomes the record to beat. Until then the record is the par run.
-- **Beat-Albert email**: when a non-admin run improves their entry and beats the record, an email is sent
-  through Resend to `ALERT_EMAIL`.
+- **Beat-Albert alerts**: when a non-admin run improves their entry and beats the record, the event is logged
+  (Redis list `game:alerts`, last 50) and an email is sent through Resend to `ALERT_EMAIL`. The log works even
+  if email is off or fails. When logged in as admin, a **Record alerts** panel on `/arena` shows the log with an
+  unread badge (and a count in the tab title), whether email is configured, a **Send test email** button and the
+  exact reason any email failed. Resend's free test sender (`onboarding@resend.dev`) only delivers to the
+  address the Resend account was created with, so `ALERT_EMAIL` must be that address until a domain is verified.
 - **Moderation**: admin can delete any entry from the board.
 - **Rate limit**: 12 submissions per minute per hashed IP.
 

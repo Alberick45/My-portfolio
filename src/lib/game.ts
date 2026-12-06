@@ -57,6 +57,49 @@ export async function submitRun(levelId: string, nickname: string, program: Node
   }
 }
 
+export interface AlertEntry {
+  t: number;
+  nick: string;
+  level: string;
+  name: string;
+  score: number; // tenths
+  record: number; // tenths
+  par: boolean;
+  emailed: boolean;
+  error?: string;
+}
+
+export interface AlertsData {
+  storage: boolean;
+  email: { key: boolean; to: boolean; toMasked: string | null };
+  alerts: AlertEntry[];
+}
+
+// Admin only: recent record breaks and whether email is configured.
+export async function fetchAlerts(): Promise<AlertsData | null> {
+  try {
+    const r = await fetch('/api/game?alerts=1', { headers: adminHeaders(), cache: 'no-store' });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function sendTestEmail(): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const r = await fetch('/api/game', {
+      method: 'POST',
+      headers: adminHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ test: 'email' }),
+    });
+    if (!r.ok) return { ok: false, error: `Server said ${r.status}` };
+    return await r.json();
+  } catch {
+    return { ok: false, error: 'Could not reach the server.' };
+  }
+}
+
 export async function removeEntry(levelId: string, nickname: string): Promise<boolean> {
   try {
     const r = await fetch('/api/game', {
