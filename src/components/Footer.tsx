@@ -21,12 +21,6 @@ const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
       <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-sky-400 to-transparent" />
 
       {/* Decorative Blueprint Corner Markings */}
-      <div className="absolute top-3 left-4 text-[9px] text-sky-500/30 uppercase pointer-events-none select-none hidden sm:block">
-        [SYS_REF_FLOOR_END_PLATE]
-      </div>
-      <div className="absolute top-3 right-4 text-[9px] text-sky-500/30 uppercase pointer-events-none select-none hidden sm:block">
-        WORKSHOP_TERMINAL_BASE
-      </div>
 
       <div className="container mx-auto px-4 sm:px-6 py-10 sm:py-14 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 sm:gap-10">
@@ -110,10 +104,10 @@ const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
             <div>
               <h3 className="text-white font-bold uppercase tracking-wider mb-3 text-xs flex items-center">
                 <Terminal size={12} className="text-amber-400 mr-1.5" />
-                // TELEMETRY
+                Contact
               </h3>
               <ul className="space-y-1.5 text-slate-400 font-sans text-xs">
-                <li className="font-mono-tech text-[11px] text-sky-300">LOC: Tema, Ghana · Tarkwa (school)</li>
+                <li className="font-mono-tech text-[11px] text-sky-300">Tema, Ghana · Tarkwa (school)</li>
                 <li className="font-mono-tech text-[10px] break-all text-slate-400">albertbaidenamissah@gmail.com</li>
                 <li className="font-mono-tech text-[11px] text-slate-400">+233 20 850 6317</li>
               </ul>

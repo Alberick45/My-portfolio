@@ -94,7 +94,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
   };
 
   return (
-    <section id="contact" className="py-20 bg-blueprint-grid bg-[#090d16] border-t border-sky-950/40 relative">
+    <section id="contact" className="py-20 bg-blueprint-grid bg-[#121316] border-t border-sky-950/40 relative">
       <div className="absolute inset-0 bg-dot-grid opacity-30 pointer-events-none"></div>
 
       <div className="container mx-auto px-4 md:px-6 z-10 relative">
@@ -102,7 +102,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
         {/* Section Header */}
         <div className="mb-12 border-b border-sky-950/80 pb-6 flex flex-col md:flex-row md:items-end justify-between">
           <div>
-            <span className="font-mono-tech text-xs text-sky-500 uppercase tracking-widest">// COMMS_ANTENNA_TX</span>
+            <span className="font-mono-tech text-xs text-sky-500 uppercase tracking-widest">Get in touch</span>
             <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight mt-1">
               Establish <span className="text-sky-400">Connection</span>
             </h2>
@@ -126,7 +126,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
                 <form onSubmit={handleSubmit} className="space-y-4 font-mono-tech text-xs">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="name" className="block text-slate-400 mb-1.5 uppercase">// CALL_SIGN (NAME)</label>
+                      <label htmlFor="name" className="block text-slate-400 mb-1.5 uppercase">Your name</label>
                       <input
                         type="text"
                         id="name"
@@ -139,7 +139,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
                       />
                     </div>
                     <div>
-                      <label htmlFor="email" className="block text-slate-400 mb-1.5 uppercase">// COMMS_ADDRESS (EMAIL)</label>
+                      <label htmlFor="email" className="block text-slate-400 mb-1.5 uppercase">Your email</label>
                       <input
                         type="email"
                         id="email"
@@ -154,7 +154,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
                   </div>
 
                   <div>
-                    <label htmlFor="subject" className="block text-slate-400 mb-1.5 uppercase">// LOG_HEADER (SUBJECT)</label>
+                    <label htmlFor="subject" className="block text-slate-400 mb-1.5 uppercase">Subject</label>
                     <input
                       type="text"
                       id="subject"
@@ -168,7 +168,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
                   </div>
 
                   <div>
-                    <label htmlFor="message" className="block text-slate-400 mb-1.5 uppercase">// LOG_PAYLOAD (MESSAGE)</label>
+                    <label htmlFor="message" className="block text-slate-400 mb-1.5 uppercase">Message</label>
                     <textarea
                       id="message"
                       rows={5}
@@ -192,9 +192,9 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
                       <p className="flex items-center gap-2">
                         <span className={`h-1.5 w-1.5 rounded-full bg-current ${status === 'sending' ? 'animate-ping' : ''}`} />
                         <span>
-                          {status === 'sending' && `// TRANSMITTING TELEMETRY PACKET...`}
-                          {status === 'success' && `// SYSTEM: SIGNAL TRANSMITTED SUCCESSFULLY. [OK]`}
-                          {status === 'error' && `// SYSTEM: ${statusMessage}`}
+                          {status === 'sending' && 'Sending…'}
+                          {status === 'success' && 'Opening your email app with the message ready to send.'}
+                          {status === 'error' && statusMessage}
                         </span>
                       </p>
                     </div>
@@ -273,7 +273,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
 
             {/* Socials / Connections */}
             <div className="panel-workshop p-5 rounded-xl border-sky-500/10">
-              <h4 className="font-mono-tech font-bold text-xs text-white uppercase mb-4">// REMOTE_LINKS</h4>
+              <h4 className="font-mono-tech font-bold text-xs text-white uppercase mb-4">Elsewhere</h4>
               <div className="flex gap-3">
                 <a
                   href="https://linkedin.com/in/albert-baiden-amissah"
@@ -308,7 +308,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
             {/* Availability & Terminal Trigger */}
             <div className="panel-workshop p-5 rounded-xl border-amber-500/20 bg-slate-900/40 text-xs flex flex-col justify-between space-y-4">
               <div>
-                <h4 className="font-mono-tech font-bold text-amber-500 uppercase mb-2">// COLLAB_STATUS</h4>
+                <h4 className="font-mono-tech font-bold text-amber-500 uppercase mb-2">Collaboration</h4>
                 <p className="text-slate-400 leading-relaxed font-sans">
                   I am currently open to internships, active hardware/software project collaborations, and exploratory systems testing. Let's build.
                 </p>

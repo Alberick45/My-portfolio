@@ -303,12 +303,12 @@ const SystemBoard: React.FC<Props> = ({ onMode, onOpenTerminal }) => {
           <p className="font-serif text-lg tracking-[0.2em] text-[#c9a24b]">ALBERT·32</p>
           <p className="font-mono text-[10px] tracking-[0.3em] text-[#e8dcc0]/50">REV. MMXXVI · {PROFILE.role.toUpperCase()}{visits !== null && <> · {visits.toLocaleString()} VISITS</>}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setCallSignal((n) => n + 1)}
             className="inline-flex items-center gap-1.5 rounded-full border border-[#3fb8a0]/50 px-3 py-1 font-mono text-[11px] tracking-widest text-[#3fb8a0] hover:bg-[#3fb8a0]/10"
           >
-            <Bot size={13} /> CALL ALVERRI
+            <Bot size={13} /> <span className="whitespace-nowrap">ALVERRI</span>
           </button>
           <a
             href="/arena"
@@ -319,7 +319,7 @@ const SystemBoard: React.FC<Props> = ({ onMode, onOpenTerminal }) => {
             }}
             className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/60 bg-amber-400/10 px-3 py-1 font-mono text-[11px] tracking-widest text-amber-200 hover:bg-amber-400/20"
           >
-            <Gamepad2 size={13} /> BEAT ALBERT
+            <Gamepad2 size={13} /> <span className="whitespace-nowrap">BEAT ALBERT</span>
           </a>
           <button
             onClick={onOpenTerminal}
@@ -535,12 +535,12 @@ const SystemBoard: React.FC<Props> = ({ onMode, onOpenTerminal }) => {
         </main>
       ) : (
         <main className="relative px-4 pb-24">
-          <div className="mx-auto mb-5 max-w-md rounded-xl border-2 border-[#c9a24b] bg-[#0a1412] p-5 text-center">
+          <div className="mx-auto mb-5 max-w-2xl rounded-xl border-2 border-[#c9a24b] bg-[#0a1412] p-5 text-center">
             <p className="font-serif text-3xl tracking-[0.3em] text-[#c9a24b]">ALBERT</p>
             <p className="font-mono text-[11px] tracking-[0.3em] text-[#e8dcc0]/80">BAIDEN-AMISSAH</p>
             <p className="mt-2 font-mono text-[10px] tracking-[0.25em] text-[#3fb8a0]">EMBEDDED · WEB · IoT</p>
           </div>
-          <ul className="mx-auto grid max-w-md gap-2">
+          <ul className="mx-auto grid max-w-2xl gap-2 sm:grid-cols-2">
             {PANELS.map((p) => (
               <li key={p.id}>
                 <button

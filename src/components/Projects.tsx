@@ -314,7 +314,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
   };
 
   return (
-    <section id="workshop" className="py-20 bg-blueprint-grid bg-[#090d16] border-t border-sky-950/40 relative">
+    <section id="workshop" className="py-20 bg-blueprint-grid bg-[#121316] border-t border-sky-950/40 relative">
       <div className="absolute inset-0 bg-dot-grid opacity-30 pointer-events-none"></div>
       
       {saveMsg && (
@@ -327,7 +327,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
             {/* List View */}
             <div className="mb-12 border-b border-sky-950/80 pb-6 flex flex-col md:flex-row md:items-end justify-between relative">
               <div>
-                <span className="font-mono-tech text-xs text-sky-500 uppercase tracking-widest">// REPOSITORY INDEX</span>
+                <span className="font-mono-tech text-xs text-sky-500 uppercase tracking-widest">Projects</span>
                 <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight mt-1">
                   The Engineering <span className="text-sky-400">Workshop</span>
                 </h2>
@@ -452,7 +452,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                 <div className="space-y-2">
                   <div className="flex items-center space-x-3">
                     <span className="text-[10px] bg-sky-500/10 border border-sky-500/20 text-sky-400 px-2 py-0.5 rounded font-mono-tech font-bold">{selectedProject.version}</span>
-                    <span className="text-xs font-mono-tech text-slate-500">// BUILD LOG: {selectedProject.id.toUpperCase()}</span>
+                    <span className="text-xs font-mono-tech text-slate-500">BUILD LOG: {selectedProject.id.toUpperCase()}</span>
                   </div>
                   <h1 className="text-3xl font-bold text-white tracking-tight font-sans">{selectedProject.title}</h1>
                 </div>
@@ -480,7 +480,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
 
               {/* Mission Statement */}
               <div className="space-y-2.5">
-                <h3 className="font-mono-tech text-xs uppercase tracking-wider text-slate-500">// PROJECT_MISSION</h3>
+                <h3 className="font-mono-tech text-xs uppercase tracking-wider text-slate-500">Mission</h3>
                 <div className="bg-sky-500/5 border border-sky-500/20 p-4 rounded-xl font-sans text-slate-300 text-sm leading-relaxed">
                   {selectedProject.mission}
                 </div>
@@ -492,7 +492,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                 {/* Timeline Tree Column (7/12) */}
                 <div className="lg:col-span-7 space-y-6">
                   <div className="flex items-center justify-between border-b border-sky-950/50 pb-3">
-                    <h3 className="font-mono-tech text-xs uppercase tracking-wider text-slate-500">// ITERATIVE_TIMETREE</h3>
+                    <h3 className="font-mono-tech text-xs uppercase tracking-wider text-slate-500">Timeline</h3>
                     
                     {/* Controls */}
                     <div className="flex items-center space-x-3 text-[10px] font-mono-tech">
@@ -572,13 +572,13 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
 
                 {/* Specs Block Column (5/12) */}
                 <div className="lg:col-span-5 space-y-6">
-                  <h3 className="font-mono-tech text-xs uppercase tracking-wider text-slate-500">// TECHNICAL_SPECIFICATIONS</h3>
+                  <h3 className="font-mono-tech text-xs uppercase tracking-wider text-slate-500">Technical details</h3>
                   
                   <div className="bg-slate-950/60 border border-sky-950/50 rounded-xl p-5 space-y-4 font-mono-tech text-xs">
                     
                     {selectedProject.specifications.hardware && selectedProject.specifications.hardware.length > 0 && (
                       <div className="space-y-1.5">
-                        <span className="text-slate-500 text-[10px] uppercase block">// Hardware Layer</span>
+                        <span className="text-slate-500 text-[10px] uppercase block">Hardware Layer</span>
                         <div className="flex flex-wrap gap-1.5">
                           {selectedProject.specifications.hardware.map((item, idx) => (
                             <span key={idx} className="bg-slate-900 border border-sky-950 px-2 py-1 rounded text-slate-300">
@@ -591,7 +591,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
 
                     {selectedProject.specifications.software && selectedProject.specifications.software.length > 0 && (
                       <div className="space-y-1.5 pt-3 border-t border-sky-950/30">
-                        <span className="text-slate-500 text-[10px] uppercase block">// Software Stack</span>
+                        <span className="text-slate-500 text-[10px] uppercase block">Software Stack</span>
                         <div className="flex flex-wrap gap-1.5">
                           {selectedProject.specifications.software.map((item, idx) => (
                             <span key={idx} className="bg-slate-900 border border-sky-950 px-2 py-1 rounded text-slate-300">
@@ -604,7 +604,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
 
                     {selectedProject.specifications.cad && selectedProject.specifications.cad.length > 0 && (
                       <div className="space-y-1.5 pt-3 border-t border-sky-950/30">
-                        <span className="text-slate-500 text-[10px] uppercase block">// CAD Models & Layouts</span>
+                        <span className="text-slate-500 text-[10px] uppercase block">CAD Models & Layouts</span>
                         <div className="flex flex-wrap gap-1.5">
                           {selectedProject.specifications.cad.map((item, idx) => (
                             <span key={idx} className="bg-slate-900 border border-sky-950 px-2 py-1 rounded text-slate-300">
@@ -617,7 +617,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
 
                     {selectedProject.specifications.tools && selectedProject.specifications.tools.length > 0 && (
                       <div className="space-y-1.5 pt-3 border-t border-sky-950/30">
-                        <span className="text-slate-500 text-[10px] uppercase block">// Workshop Tools</span>
+                        <span className="text-slate-500 text-[10px] uppercase block">Workshop Tools</span>
                         <div className="flex flex-wrap gap-1.5">
                           {selectedProject.specifications.tools.map((item, idx) => (
                             <span key={idx} className="bg-slate-900 border border-sky-950 px-2 py-1 rounded text-slate-300">
@@ -636,31 +636,31 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
               {/* Outcomes & Lessons Log */}
               {Object.values(selectedProject.lessons || {}).some(Boolean) && (
               <div className="space-y-4 pt-4 border-t border-sky-950/60">
-                <h3 className="font-mono-tech text-xs uppercase tracking-wider text-slate-500">// RETROSPECTIVE_OUTCOMES</h3>
+                <h3 className="font-mono-tech text-xs uppercase tracking-wider text-slate-500">RETROSPECTIVE_OUTCOMES</h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 font-sans text-xs">
                   
                   {/* Worked */}
                   <div className="bg-emerald-950/10 border border-emerald-900/30 p-4 rounded-xl space-y-2">
-                    <span className="font-mono-tech text-emerald-400 font-bold block uppercase">// WHAT_WORKED.log</span>
+                    <span className="font-mono-tech text-emerald-400 font-bold block uppercase">WHAT_WORKED.log</span>
                     <p className="text-slate-300 leading-relaxed">{selectedProject.lessons.worked}</p>
                   </div>
 
                   {/* Failed */}
                   <div className="bg-rose-950/10 border border-rose-900/30 p-4 rounded-xl space-y-2">
-                    <span className="font-mono-tech text-rose-400 font-bold block uppercase">// WHAT_FAILED.log</span>
+                    <span className="font-mono-tech text-rose-400 font-bold block uppercase">WHAT_FAILED.log</span>
                     <p className="text-slate-300 leading-relaxed">{selectedProject.lessons.failed}</p>
                   </div>
 
                   {/* Changed */}
                   <div className="bg-sky-950/15 border border-sky-900/30 p-4 rounded-xl space-y-2">
-                    <span className="font-mono-tech text-sky-400 font-bold block uppercase">// ITERATIVE_CHANGES.log</span>
+                    <span className="font-mono-tech text-sky-400 font-bold block uppercase">ITERATIVE_CHANGES.log</span>
                     <p className="text-slate-300 leading-relaxed">{selectedProject.lessons.changed}</p>
                   </div>
 
                   {/* Learned */}
                   <div className="bg-amber-950/10 border border-amber-950/20 p-4 rounded-xl space-y-2">
-                    <span className="font-mono-tech text-amber-400 font-bold block uppercase">// KEY_LEARNED.log</span>
+                    <span className="font-mono-tech text-amber-400 font-bold block uppercase">KEY_LEARNED.log</span>
                     <p className="text-slate-300 leading-relaxed">{selectedProject.lessons.learned}</p>
                   </div>
 
@@ -735,7 +735,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
             <form onSubmit={handleSaveProject} className="p-6 space-y-4 text-slate-300 font-mono-tech text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block text-slate-400 mb-1">// Title</label>
+                  <label className="block text-slate-400 mb-1">Title</label>
                   <input 
                     type="text" 
                     value={title}
@@ -745,7 +745,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">// Version</label>
+                  <label className="block text-slate-400 mb-1">Version</label>
                   <input 
                     type="text" 
                     value={version}
@@ -758,7 +758,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-slate-400 mb-1">// Completion (%)</label>
+                  <label className="block text-slate-400 mb-1">Completion (%)</label>
                   <input 
                     type="text" 
                     value={completion}
@@ -768,7 +768,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">// Status</label>
+                  <label className="block text-slate-400 mb-1">Status</label>
                   <select 
                     value={status}
                     onChange={(e) => setStatus(e.target.value as any)}
@@ -781,7 +781,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">// Tags (comma separated)</label>
+                  <label className="block text-slate-400 mb-1">Tags (comma separated)</label>
                   <input 
                     type="text" 
                     value={tags}
@@ -793,7 +793,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">// Mission Statement / Abstract</label>
+                <label className="block text-slate-400 mb-1">Mission Statement / Abstract</label>
                 <textarea 
                   value={mission}
                   onChange={(e) => setMission(e.target.value)}
@@ -805,7 +805,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-slate-400 mb-1">// GitHub Repository URL</label>
+                  <label className="block text-slate-400 mb-1">GitHub Repository URL</label>
                   <input 
                     type="url" 
                     value={githubUrl}
@@ -815,7 +815,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">// Demo SandBox URL (Optional)</label>
+                  <label className="block text-slate-400 mb-1">Demo SandBox URL (Optional)</label>
                   <input 
                     type="text" 
                     value={demoUrl}
@@ -827,7 +827,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
 
               {/* Specifications Card inputs */}
               <div className="bg-slate-950 p-4 rounded-lg border border-sky-950/60 space-y-3">
-                <span className="text-sky-400 font-bold block">// Specifications Arrays (Comma separated list)</span>
+                <span className="text-sky-400 font-bold block">Specifications Arrays (Comma separated list)</span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-slate-400 mb-1">Hardware specs</label>
@@ -870,7 +870,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
 
               {/* Retrospective Lessons */}
               <div className="bg-slate-950 p-4 rounded-lg border border-sky-950/60 space-y-3">
-                <span className="text-sky-400 font-bold block">// Retrospective Lessons Logs</span>
+                <span className="text-sky-400 font-bold block">Retrospective Lessons Logs</span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-sans text-xs">
                   <div>
                     <label className="block text-slate-400 mb-1">What Worked</label>
@@ -914,7 +914,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
               {/* Log entries */}
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="block text-slate-400">// Log entries ({timelineEvents.length})</label>
+                  <label className="block text-slate-400">Log entries ({timelineEvents.length})</label>
                   <button
                     type="button"
                     onClick={() => setTimelineEvents((l) => [...l, { id: 'evt-' + Date.now(), type: 'prototype', title: '', date: new Date().toISOString().split('T')[0], description: '' }])}

@@ -77,6 +77,17 @@ const Board: React.FC<Props> = ({ level, step, angle }) => {
         </g>
       ))}
 
+      {/* crate targets and build spots */}
+      {L.targets.map((t, i) => (
+        <g key={'t' + i} stroke="#ff6a2b" strokeWidth="4" fill="none" strokeLinecap="round">
+          <rect x={t.x * S + 6} y={t.y * S + 6} width={S - 12} height={S - 12} />
+          <path d={`M${t.x * S + 18} ${t.y * S + 18} L${t.x * S + S - 18} ${t.y * S + S - 18} M${t.x * S + S - 18} ${t.y * S + 18} L${t.x * S + 18} ${t.y * S + S - 18}`} />
+        </g>
+      ))}
+      {L.slots.map((t, i) => (
+        <rect key={'s' + i} x={t.x * S + 6} y={t.y * S + 14} width={S - 12} height={S - 28} fill="none" stroke="#2f7be0" strokeWidth="3" strokeDasharray="6 5" />
+      ))}
+
       {/* walls */}
       {Array.from(L.walls).map((k) => {
         const [x, y] = k.split(',').map(Number);
@@ -95,6 +106,14 @@ const Board: React.FC<Props> = ({ level, step, angle }) => {
           </g>
         );
       })}
+
+      {/* crates */}
+      {(step.crates || []).map((c, i) => (
+        <g key={'c' + i} filter="url(#shadow)">
+          <rect x={c[0] * S + 6} y={c[1] * S + 6} width={S - 12} height={S - 12} rx="3" fill="#a9794a" stroke="#6f4b2b" strokeWidth="3" />
+          <path d={`M${c[0] * S + 6} ${c[1] * S + 6} L${c[0] * S + S - 6} ${c[1] * S + S - 6} M${c[0] * S + S - 6} ${c[1] * S + 6} L${c[0] * S + 6} ${c[1] * S + S - 6}`} stroke="#6f4b2b" strokeWidth="3" />
+        </g>
+      ))}
 
       {/* cubes on the floor */}
       {step.items.map((it, i) => {

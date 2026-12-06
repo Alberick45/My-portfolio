@@ -1,17 +1,11 @@
 import React from 'react';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
-import type { Node } from '../../../shared/game/engine';
+import type { Node, Vehicle } from '../../../shared/game/engine';
+import { COMMANDS, COND_DOCS } from './commands';
 
 type Target = string; // 'root' | '<id>:body' | '<id>:then' | '<id>:else'
 
-const COND_LABELS: Record<string, string> = {
-  frontClear: 'path ahead is clear',
-  itemAhead: 'a cube is ahead',
-  binAhead: 'a bin is ahead',
-  holding: 'I am holding a cube',
-  atGoal: 'I am on the finish pad',
-  binMatches: 'the bin ahead matches my cube',
-};
+const COND_LABELS = COND_DOCS;
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -77,15 +71,15 @@ export const stripIds = (list: Node[]): Node[] =>
   });
 
 // ---- palette ----------------------------------------------------------------
-const PALETTE: { label: string; make: () => Node; tone: string }[] = [
-  { label: 'Move forward', make: () => ({ t: 'fwd', n: 1, id: uid() }), tone: 'border-sky-400/60 text-sky-200' },
-  { label: 'Turn left', make: () => ({ t: 'left', id: uid() }), tone: 'border-sky-400/60 text-sky-200' },
-  { label: 'Turn right', make: () => ({ t: 'right', id: uid() }), tone: 'border-sky-400/60 text-sky-200' },
-  { label: 'Pick up', make: () => ({ t: 'pick', id: uid() }), tone: 'border-emerald-400/60 text-emerald-200' },
-  { label: 'Put down', make: () => ({ t: 'drop', id: uid() }), tone: 'border-emerald-400/60 text-emerald-200' },
-  { label: 'Repeat ×', make: () => ({ t: 'repeat', n: 2, body: [], id: uid() }), tone: 'border-amber-400/60 text-amber-200' },
-  { label: 'Repeat until', make: () => ({ t: 'until', cond: 'atGoal', body: [], id: uid() }), tone: 'border-amber-400/60 text-amber-200' },
-  { label: 'If / else', make: () => ({ t: 'if', cond: 'frontClear', then: [], else: [], id: uid() }), tone: 'border-fuchsia-400/60 text-fuchsia-200' },
+const PALETTE: { label: string; key: string; make: () => Node; tone: string }[] = [
+  { label: 'Move forward', key: 'fwd', make: () => ({ t: 'fwd', n: 1, id: uid() }), tone: 'border-sky-400/60 text-sky-200' },
+  { label: 'Turn left', key: 'left', make: () => ({ t: 'left', id: uid() }), tone: 'border-sky-400/60 text-sky-200' },
+  { label: 'Turn right', key: 'right', make: () => ({ t: 'right', id: uid() }), tone: 'border-sky-400/60 text-sky-200' },
+  { label: 'Pick up', key: 'pick', make: () => ({ t: 'pick', id: uid() }), tone: 'border-emerald-400/60 text-emerald-200' },
+  { label: 'Put down', key: 'drop', make: () => ({ t: 'drop', id: uid() }), tone: 'border-emerald-400/60 text-emerald-200' },
+  { label: 'Repeat ×', key: 'repeat', make: () => ({ t: 'repeat', n: 2, body: [], id: uid() }), tone: 'border-amber-400/60 text-amber-200' },
+  { label: 'Repeat until', key: 'until', make: () => ({ t: 'until', cond: 'atGoal', body: [], id: uid() }), tone: 'border-amber-400/60 text-amber-200' },
+  { label: 'If / else', key: 'if', make: () => ({ t: 'if', cond: 'frontClear', then: [], else: [], id: uid() }), tone: 'border-fuchsia-400/60 text-fuchsia-200' },
 ];
 
 interface Props {
@@ -94,12 +88,13 @@ interface Props {
   target: Target;
   onTarget: (t: Target) => void;
   disabled?: boolean;
+  vehicle: Vehicle;
 }
 
-const num = 'w-12 rounded border border-[#c9a24b]/40 bg-[#050c0b] px-1 py-0.5 text-center text-[#e8dcc0]';
-const sel = 'rounded border border-[#c9a24b]/40 bg-[#050c0b] px-1 py-0.5 text-[#e8dcc0]';
+const num = 'w-12 rounded border border-[#ffffff]/20 bg-[#121316] px-1 py-0.5 text-center text-[#ece8df]';
+const sel = 'rounded border border-[#ffffff]/20 bg-[#121316] px-1 py-0.5 text-[#ece8df]';
 
-const BlockEditor: React.FC<Props> = ({ program, onChange, target, onTarget, disabled }) => {
+const BlockEditor: React.FC<Props> = ({ program, onChange, target, onTarget, disabled, vehicle }) => {
   const add = (make: () => Node) => {
     const node = make();
     onChange(addTo(program, target, node));
@@ -112,7 +107,7 @@ const BlockEditor: React.FC<Props> = ({ program, onChange, target, onTarget, dis
     const base = neg ? n.cond.slice(1) : n.cond;
     return (
       <span className="inline-flex flex-wrap items-center gap-1">
-        <label className="flex items-center gap-1 text-[10px] text-[#e8dcc0]/60">
+        <label className="flex items-center gap-1 text-[10px] text-[#ece8df]/60">
           <input type="checkbox" checked={neg} disabled={disabled} onChange={(e) => onChange(patchId(program, n.id!, { cond: (e.target.checked ? '!' : '') + base } as Partial<Node>))} />
           not
         </label>
@@ -134,15 +129,15 @@ const BlockEditor: React.FC<Props> = ({ program, onChange, target, onTarget, dis
   const slot = (owner: string, label: string | undefined, nodes: Node[]) => (
     <div
       key={owner}
-      className={`rounded-md border border-dashed p-1.5 ${target === owner ? 'border-[#7dffc4] bg-[#7dffc4]/5' : 'border-[#c9a24b]/25'}`}
+      className={`rounded-md border border-dashed p-1.5 ${target === owner ? 'border-[#ff6a2b] bg-[#ff6a2b]/5' : 'border-[#ffffff]/15'}`}
     >
-      {label && <p className="mb-1 font-mono text-[10px] uppercase tracking-widest text-[#e8dcc0]/50">{label}</p>}
+      {label && <p className="mb-1 text-[11px] font-medium text-[#ece8df]/50">{label}</p>}
       {seq(nodes)}
       <button
         type="button"
         disabled={disabled}
         onClick={() => onTarget(owner)}
-        className={`mt-1 w-full rounded py-0.5 font-mono text-[10px] ${target === owner ? 'text-[#7dffc4]' : 'text-[#e8dcc0]/40 hover:text-[#e8dcc0]'}`}
+        className={`mt-1 w-full rounded py-0.5 font-mono text-[10px] ${target === owner ? 'text-[#ff6a2b]' : 'text-[#ece8df]/40 hover:text-[#ece8df]'}`}
       >
         {target === owner ? '▼ new blocks go here' : '+ add blocks here'}
       </button>
@@ -152,7 +147,7 @@ const BlockEditor: React.FC<Props> = ({ program, onChange, target, onTarget, dis
   const row = (n: Node) => {
     const tone = PALETTE.find((p) => p.make().t === n.t)?.tone || '';
     return (
-      <div className={`rounded-md border bg-[#0b1815] p-1.5 ${tone}`}>
+      <div className={`rounded-md border bg-[#1d1f23] p-1.5 ${tone}`}>
         <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
           <span className="flex flex-wrap items-center gap-1.5">
             {n.t === 'fwd' && (
@@ -189,13 +184,13 @@ const BlockEditor: React.FC<Props> = ({ program, onChange, target, onTarget, dis
             )}
           </span>
           <span className="flex gap-0.5">
-            <button type="button" aria-label="Move block up" disabled={disabled} onClick={() => onChange(moveId(program, n.id!, -1))} className="rounded p-1 text-[#e8dcc0]/50 hover:text-white"><ArrowUp size={12} /></button>
-            <button type="button" aria-label="Move block down" disabled={disabled} onClick={() => onChange(moveId(program, n.id!, 1))} className="rounded p-1 text-[#e8dcc0]/50 hover:text-white"><ArrowDown size={12} /></button>
+            <button type="button" aria-label="Move block up" disabled={disabled} onClick={() => onChange(moveId(program, n.id!, -1))} className="rounded p-1 text-[#ece8df]/50 hover:text-white"><ArrowUp size={12} /></button>
+            <button type="button" aria-label="Move block down" disabled={disabled} onClick={() => onChange(moveId(program, n.id!, 1))} className="rounded p-1 text-[#ece8df]/50 hover:text-white"><ArrowDown size={12} /></button>
             <button type="button" aria-label="Delete block" disabled={disabled} onClick={() => { onChange(removeId(program, n.id!)); if (target.startsWith(n.id + ':')) onTarget('root'); }} className="rounded p-1 text-rose-400 hover:text-white"><Trash2 size={12} /></button>
           </span>
         </div>
         {kids(n).length > 0 && (
-          <div className="mt-1.5 space-y-1.5 border-l-2 border-[#c9a24b]/30 pl-2">
+          <div className="mt-1.5 space-y-1.5 border-l-2 border-[#ffffff]/15 pl-2">
             {n.t === 'if' ? (
               <>
                 {slot(`${n.id}:then`, 'then', n.then)}
@@ -220,31 +215,57 @@ const BlockEditor: React.FC<Props> = ({ program, onChange, target, onTarget, dis
 
   return (
     <div className="space-y-3">
+      <details className="rounded-md border border-white/10 bg-[#17181b] text-xs">
+        <summary className="cursor-pointer select-none px-3 py-2 font-medium text-[#ece8df]/80">What do the blocks do?</summary>
+        <div className="space-y-3 border-t border-white/10 px-3 py-3">
+          {COMMANDS.map((c) => (
+            <div key={c.key}>
+              <p className="font-semibold text-[#ece8df]">
+                {c.label}
+                {c.needs && <span className="ml-2 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-normal uppercase text-[#ece8df]/60">needs {c.needs}</span>}
+              </p>
+              <p className="mt-0.5 leading-relaxed text-[#ece8df]/70">{c.what}</p>
+              <p className="mt-0.5 text-[#ece8df]/50">Time: {c.cost}</p>
+              <p className="mt-1 font-mono text-[11px] text-[#ff9a6b]">{c.py} <span className="text-[#ece8df]/30">·</span> {c.c}</p>
+            </div>
+          ))}
+          <p className="leading-relaxed text-[#ece8df]/60">
+            Score = run time + 0.6 s per block + the cost of the parts on your vehicle. Lowest wins, so loops and a lean vehicle pay off.
+          </p>
+        </div>
+      </details>
+
       <div className="flex flex-wrap gap-1.5" role="toolbar" aria-label="Block palette">
-        {PALETTE.map((p) => (
-          <button
-            key={p.label}
-            type="button"
-            disabled={disabled}
-            onClick={() => add(p.make)}
-            className={`rounded-md border bg-[#0b1815] px-2.5 py-1.5 text-xs transition-colors hover:bg-[#12251f] disabled:opacity-40 ${p.tone}`}
-          >
-            + {p.label}
-          </button>
-        ))}
+        {PALETTE.map((p) => {
+          const doc = COMMANDS.find((c) => c.key === p.key);
+          const missing = doc?.needs && !vehicle[doc.needs];
+          return (
+            <button
+              key={p.label}
+              type="button"
+              disabled={disabled || !!missing}
+              title={missing ? `Needs the ${doc!.needs} on your vehicle` : doc?.what}
+              onClick={() => add(p.make)}
+              className={`rounded-md border bg-[#1d1f23] px-2.5 py-1.5 text-xs transition-colors hover:bg-[#26282d] disabled:opacity-35 ${p.tone}`}
+            >
+              + {p.label}
+              {missing && <span className="ml-1 text-[10px] opacity-70">({doc!.needs})</span>}
+            </button>
+          );
+        })}
       </div>
 
       <div
-        className={`rounded-lg border p-2 ${target === 'root' ? 'border-[#7dffc4]/70' : 'border-[#c9a24b]/30'} bg-[#08110f]`}
+        className={`rounded-lg border p-2 ${target === 'root' ? 'border-[#ff6a2b]/70' : 'border-[#ffffff]/15'} bg-[#17181b]`}
       >
-        <p className="mb-1.5 font-mono text-[10px] uppercase tracking-widest text-[#c9a24b]">Program · starts here</p>
+        <p className="mb-1.5 text-[11px] font-medium text-[#ff9a6b]">Program (starts here)</p>
         {seq(program)}
-        {program.length === 0 && <p className="py-3 text-center text-xs text-[#e8dcc0]/40">Tap a block above to start programming.</p>}
+        {program.length === 0 && <p className="py-3 text-center text-xs text-[#ece8df]/40">Tap a block above to start programming.</p>}
         <button
           type="button"
           disabled={disabled}
           onClick={() => onTarget('root')}
-          className={`mt-1 w-full rounded py-0.5 font-mono text-[10px] ${target === 'root' ? 'text-[#7dffc4]' : 'text-[#e8dcc0]/40 hover:text-[#e8dcc0]'}`}
+          className={`mt-1 w-full rounded py-0.5 font-mono text-[10px] ${target === 'root' ? 'text-[#ff6a2b]' : 'text-[#ece8df]/40 hover:text-[#ece8df]'}`}
         >
           {target === 'root' ? '▼ new blocks go here' : '+ add blocks at the end'}
         </button>

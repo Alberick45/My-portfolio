@@ -70,6 +70,18 @@ function PortfolioApp() {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  // Fade classic sections in as they scroll into view.
+  useEffect(() => {
+    if (mode !== 'classic' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const els = Array.from(document.querySelectorAll<HTMLElement>('main > section:not(#home)'));
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('reveal-active'); io.unobserve(e.target); } }),
+      { threshold: 0.08 },
+    );
+    els.forEach((el) => { el.classList.add('reveal-element'); io.observe(el); });
+    return () => io.disconnect();
+  }, [mode, currentPath]);
+
   const terminal = <TerminalConsole isOpen={isTerminalOpen} onClose={() => setIsTerminalOpen(false)} onMode={changeMode} />;
 
   const route = currentPath.replace(/\/+$/, '').toLowerCase() || '/';
@@ -90,7 +102,7 @@ function PortfolioApp() {
 
   if (route === '/journal') {
     return (
-      <div className="font-sans min-h-screen bg-[#090d16] text-slate-100 flex flex-col justify-between selection:bg-sky-500/30 selection:text-sky-200">
+      <div className="classic-skin page-in font-sans min-h-screen bg-[#121316] text-slate-100 flex flex-col justify-between selection:bg-sky-500/30 selection:text-sky-200">
         <div>
           <Header
             onOpenTerminal={() => setIsTerminalOpen(true)}
@@ -110,14 +122,14 @@ function PortfolioApp() {
   if (mode === 'system') {
     return (
       <>
-        <SystemBoard onMode={changeMode} onOpenTerminal={() => setIsTerminalOpen(true)} />
+        <div className="page-in"><SystemBoard onMode={changeMode} onOpenTerminal={() => setIsTerminalOpen(true)} /></div>
         {terminal}
       </>
     );
   }
 
   return (
-    <div className="font-sans min-h-screen bg-[#090d16] text-slate-100 selection:bg-sky-500/30 selection:text-sky-200">
+    <div className="classic-skin page-in font-sans min-h-screen bg-[#121316] text-slate-100 selection:bg-sky-500/30 selection:text-sky-200">
       <Header
         onOpenTerminal={() => setIsTerminalOpen(true)}
         onNavigateSection={scrollToSection}

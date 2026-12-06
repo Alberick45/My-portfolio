@@ -1,10 +1,11 @@
 import { adminHeaders } from './adminAuth';
-import type { Node } from '../../shared/game/engine';
+import type { Node, Vehicle } from '../../shared/game/engine';
 
 export interface Entry {
   nick: string;
   time: number;
   blocks: number;
+  parts?: number;
   score: number;
   par?: boolean;
 }
@@ -21,6 +22,7 @@ export interface SubmitResult {
   reason?: string;
   time?: number;
   blocks?: number;
+  parts?: number;
   saved: boolean;
   improved?: boolean;
   rank?: number;
@@ -40,12 +42,12 @@ export async function fetchBoard(levelId: string): Promise<BoardData | null> {
   }
 }
 
-export async function submitRun(levelId: string, nickname: string, program: Node[]): Promise<SubmitResult> {
+export async function submitRun(levelId: string, nickname: string, program: Node[], vehicle: Vehicle): Promise<SubmitResult> {
   try {
     const r = await fetch('/api/game', {
       method: 'POST',
       headers: adminHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ level: levelId, nickname, program }),
+      body: JSON.stringify({ level: levelId, nickname, program, vehicle }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return { solved: false, saved: false, detail: j.detail || `Server said ${r.status}` };

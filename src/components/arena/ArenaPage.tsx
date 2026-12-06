@@ -13,11 +13,25 @@ const hasWebGL = () => {
 };
 import BlockEditor, { stripIds } from './BlockEditor';
 import { toC, toPython } from './codegen';
-import { LEVELS } from '../../../shared/game/levels';
-import { countBlocks, formatTime, simulate, validateProgram, type Node, type SimResult } from '../../../shared/game/engine';
+import { getLevel } from '../../../shared/game/levels';
+import { BLOCK_WEIGHT, countBlocks, formatTime, neededParts, partsCost, simulate, totalOf, validateProgram, type Node, type SimResult, type Vehicle } from '../../../shared/game/engine';
+import LevelPicker, { nextId } from './LevelPicker';
+import Garage from './Garage';
 import { fetchBoard, removeEntry, submitRun, type BoardData, type SubmitResult } from '../../lib/game';
 
 const NICK_KEY = 'arena_nick';
+const LEVEL_KEY = 'arena_level';
+const DONE_KEY = 'arena_done_v1';
+const VEHICLE_KEY = 'arena_vehicle_v1';
+const DEFAULT_VEHICLE: Vehicle = { gripper: false, plow: false, sensor: false, turbo: false };
+
+const loadJson = <T,>(key: string, fallback: T): T => {
+  try {
+    return { ...fallback, ...JSON.parse(localStorage.getItem(key) || '{}') };
+  } catch {
+    return fallback;
+  }
+};
 const PROG_KEY = 'arena_programs_v1';
 
 const loadPrograms = (): Record<string, Node[]> => {
@@ -30,6 +44,7 @@ const loadPrograms = (): Record<string, Node[]> => {
 
 const REASONS: Record<string, string> = {
   unfinished: 'The program ended before reaching the goal.',
+  noGripper: 'You used pick up or put down, but the Gripper is not on your vehicle.',
   budget: 'The program looped for too long without finishing.',
   tooLong: 'Too many actions without finishing.',
   invalid: 'The program contained an unknown block.',
@@ -40,8 +55,19 @@ interface Props {
 }
 
 const ArenaPage: React.FC<Props> = ({ onExit }) => {
-  const [levelIdx, setLevelIdx] = useState(0);
-  const level = LEVELS[levelIdx];
+  const [levelId, setLevelId] = useState(() => {
+    const saved = localStorage.getItem(LEVEL_KEY) || 'l1';
+    return getLevel(saved) ? saved : 'l1';
+  });
+  const level = useMemo(() => getLevel(levelId) ?? getLevel('l1')!, [levelId]);
+  const [done, setDone] = useState<Record<string, number>>(() => loadJson(DONE_KEY, {}));
+  const [chosen, setChosen] = useState<Vehicle>(() => loadJson(VEHICLE_KEY, DEFAULT_VEHICLE));
+  const needs = useMemo(() => neededParts(level), [level]);
+  const vehicle = useMemo<Vehicle>(
+    () => ({ ...chosen, gripper: chosen.gripper || needs.gripper, plow: chosen.plow || needs.plow }),
+    [chosen, needs],
+  );
+  useEffect(() => localStorage.setItem(LEVEL_KEY, levelId), [levelId]);
   const [programs, setPrograms] = useState<Record<string, Node[]>>(loadPrograms);
   const program = programs[level.id] || [];
   const [target, setTarget] = useState('root');
@@ -61,6 +87,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   const [isAdmin, setIsAdmin] = useState(() => !!sessionStorage.getItem('admin_token'));
   const [error, setError] = useState('');
   const timer = useRef<number | null>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const on = () => setIsAdmin(!!sessionStorage.getItem('admin_token'));
@@ -73,7 +100,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
       if (b) return setBoard(b);
       // API unreachable (local dev or outage): fall back to the reference par run.
       const par = simulate(level, level.par);
-      setBoard({ configured: false, top: [], total: 0, record: { nick: 'PAR', time: par.time, blocks: par.blocks, score: par.score, par: true } });
+      setBoard({ configured: false, top: [], total: 0, record: { nick: 'PAR', time: par.time, blocks: par.blocks, parts: par.parts, score: par.score, par: true } });
     });
   }, [level]);
 
@@ -144,16 +171,17 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   }, [playing, result, speed]);
 
   const run = () => {
-    const bad = validateProgram(program);
+    const bad = validateProgram(stripIds(program), vehicle);
     if (bad) return setError(bad);
     if (program.length === 0) return setError('Add some blocks first.');
     setError('');
     setSubmitted(null);
-    const r = simulate(level, stripIds(program));
+    const r = simulate(level, stripIds(program), vehicle);
     setResult(r);
     setStepIdx(0);
     setFinished(false);
     setPlaying(true);
+    if (window.innerWidth < 1024) boardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const reset = () => {
@@ -168,7 +196,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
     if (!result?.solved) return;
     setSubmitting(true);
     if (!isAdmin) localStorage.setItem(NICK_KEY, nick.trim());
-    const res = await submitRun(level.id, nick, stripIds(program));
+    const res = await submitRun(level.id, nick, stripIds(program), vehicle);
     setSubmitted(res);
     setSubmitting(false);
     loadBoard();
@@ -180,216 +208,210 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
 
   const code = tab === 'python' ? toPython(stripIds(program)) : tab === 'c' ? toC(stripIds(program)) : '';
 
+  const total = result ? totalOf(result) / 10 : null;
+  const live = (step.t + BLOCK_WEIGHT * countBlocks(program) + partsCost(vehicle)) / 10;
+  useEffect(() => {
+    if (!(finished && result?.solved)) return;
+    const t = totalOf(result);
+    setDone((d) => {
+      if (d[level.id] && d[level.id] <= t) return d;
+      const n = { ...d, [level.id]: t };
+      localStorage.setItem(DONE_KEY, JSON.stringify(n));
+      return n;
+    });
+  }, [finished, result, level.id]);
+
+  const status = playing ? 'Running' : finished && result ? (result.solved ? 'Cleared' : 'Not finished') : 'Ready';
+
+  const panel = 'rounded-lg border border-white/10 bg-[#1b1c20]';
+
   return (
-    <div className="min-h-screen bg-[#050c0b] text-[#e8dcc0]">
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(20,60,50,0.35),transparent_60%)]" />
-      <div className="relative mx-auto max-w-6xl px-4 py-5">
-        <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div className="min-h-screen bg-[#121316] pb-28 text-[#ece8df]">
+      <div className="mx-auto max-w-6xl px-4 pt-5">
+        <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <button onClick={onExit} className="mb-2 inline-flex items-center gap-1.5 font-mono text-[11px] tracking-widest text-[#c9a24b] hover:text-white">
-              <ArrowLeft size={13} /> BACK TO PORTFOLIO
+            <button onClick={onExit} className="mb-3 inline-flex items-center gap-1.5 text-sm text-[#ece8df]/60 hover:text-[#ece8df]">
+              <ArrowLeft size={15} /> Portfolio
             </button>
-            <h1 className="font-serif text-2xl tracking-[0.2em] text-[#c9a24b] md:text-3xl">ARENA // BEAT ALBERT</h1>
-            <p className="mt-1 max-w-xl text-sm text-[#e8dcc0]/70">
-              Program the robot to finish each course. Fastest run wins; fewer blocks breaks ties. Run times are simulated, so a slow phone
-              is never at a disadvantage.
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Beat Albert</h1>
+            <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#ece8df]/65">
+              Program the robot to finish each job. Your score is the run time, plus {(BLOCK_WEIGHT / 10).toFixed(1)} s for every block, plus the cost of the
+              parts on your vehicle. Loops beat copy-paste and a lean vehicle beats a loaded one. Lowest score wins.
             </p>
           </div>
           {isAdmin && (
-            <span className="rounded border border-amber-400/50 bg-amber-500/10 px-2 py-1 font-mono text-[10px] tracking-widest text-amber-300">
-              ADMIN · your runs set Albert's record
-            </span>
+            <span className="rounded border border-[#ff6a2b]/50 px-2 py-1 text-xs text-[#ff9a6b]">Admin: your runs set Albert's record</span>
           )}
         </header>
 
-        <nav className="mb-4 flex flex-wrap gap-2" aria-label="Levels">
-          {LEVELS.map((l, i) => (
-            <button
-              key={l.id}
-              onClick={() => setLevelIdx(i)}
-              aria-current={i === levelIdx}
-              className={`rounded-full border px-3 py-1 font-mono text-[11px] tracking-wide transition-colors ${
-                i === levelIdx ? 'border-[#c9a24b] bg-[#c9a24b] font-bold text-[#0b1513]' : 'border-[#c9a24b]/40 text-[#e8dcc0]/80 hover:border-[#c9a24b]'
-              }`}
-            >
-              {i + 1}. {l.name} <span className="opacity-60">· {l.tier}</span>
-            </button>
-          ))}
-        </nav>
+        <LevelPicker levelId={level.id} onSelect={setLevelId} done={done} />
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-          {/* Left: arena + controls */}
-          <section aria-label="Arena" className="space-y-3">
-            <div className="rounded-xl border border-[#c9a24b]/40 bg-[#0b1513] p-3">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <section aria-label="Arena" className="space-y-4">
+            <div ref={boardRef} className={`${panel} scroll-mt-4 p-3`}>
+              <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="font-serif text-lg tracking-widest">{level.name}</h2>
-                  <p className="text-sm text-[#e8dcc0]/75">{level.brief}</p>
+                  <h2 className="text-lg font-semibold">{level.name}</h2>
+                  <p className="text-sm text-[#ece8df]/70">{level.brief}</p>
                 </div>
-                <div className="flex gap-4 font-mono text-xs">
-                  <span>TIME <b className="text-[#7dffc4]">{elapsed}s</b></span>
-                  <span>BLOCKS <b className="text-[#7dffc4]">{countBlocks(program)}</b></span>
+                <div className="flex shrink-0 overflow-hidden rounded-md border border-white/15 text-xs" role="group" aria-label="View">
+                  {(['3d', '2d'] as const).map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => { setView3d(v === '3d'); localStorage.setItem('arena_view', v); }}
+                      aria-pressed={view3d === (v === '3d')}
+                      className={`px-2.5 py-1 uppercase ${view3d === (v === '3d') ? 'bg-white/15 text-white' : 'text-[#ece8df]/55'}`}
+                    >
+                      {v}
+                    </button>
+                  ))}
                 </div>
-              </div>
-              <div className="mb-2 flex justify-end gap-1 font-mono text-[11px]" role="group" aria-label="View">
-                {(['3d', '2d'] as const).map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => { setView3d(v === '3d'); localStorage.setItem('arena_view', v); }}
-                    aria-pressed={view3d === (v === '3d')}
-                    className={`rounded border px-2 py-0.5 uppercase ${view3d === (v === '3d') ? 'border-[#7dffc4] text-[#7dffc4]' : 'border-[#c9a24b]/30 text-[#e8dcc0]/60'}`}
-                  >
-                    {v}
-                  </button>
-                ))}
               </div>
               {view3d ? (
-                <Suspense fallback={<div className="aspect-[4/3] w-full animate-pulse rounded-lg bg-[#0b1210]" />}>
-                  <Board3D level={level} step={step} angle={angle} />
+                <Suspense fallback={<div className="aspect-[4/3] w-full animate-pulse rounded-md bg-[#17181b]" />}>
+                  <Board3D level={level} step={step} angle={angle} vehicle={vehicle} />
                 </Suspense>
               ) : (
                 <Board level={level} step={step} angle={angle} />
               )}
-              {view3d && <p className="mt-1 text-[10px] text-[#e8dcc0]/40">Drag to rotate · scroll to zoom</p>}
-              <p className="mt-2 flex items-start gap-1.5 text-xs text-[#e8dcc0]/60">
-                <Lightbulb size={13} className="mt-0.5 shrink-0 text-[#c9a24b]" /> {level.tip}
+              {level.legend && level.legend.length > 0 && (
+                <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#ece8df]/70">
+                  {level.legend.map((l) => (
+                    <li key={l.color} className="flex items-center gap-1.5">
+                      <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: { red: '#d9453a', blue: '#2f7be0', yellow: '#f2c230', green: '#3fae4a' }[l.color] }} />
+                      {l.item} → {l.bin}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-2 flex items-start gap-1.5 text-xs text-[#ece8df]/55">
+                <Lightbulb size={13} className="mt-0.5 shrink-0 text-[#ff6a2b]" />
+                <span>{level.tip}{view3d ? ' Drag the board to look around.' : ''}</span>
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button onClick={run} className="inline-flex items-center gap-2 rounded-full bg-[#c9a24b] px-5 py-2 font-mono text-xs font-bold tracking-widest text-[#0b1513] hover:bg-[#e0bb62]">
-                <Play size={14} /> RUN
-              </button>
-              <button onClick={reset} className="inline-flex items-center gap-2 rounded-full border border-[#c9a24b]/60 px-4 py-2 font-mono text-xs tracking-widest text-[#c9a24b] hover:bg-[#c9a24b]/10">
-                <RotateCcw size={14} /> RESET
-              </button>
-              <div className="ml-auto flex items-center gap-1 font-mono text-[11px]">
-                SPEED
-                {[1, 2, 4].map((s) => (
-                  <button key={s} onClick={() => setSpeed(s)} aria-pressed={speed === s} className={`rounded px-2 py-1 ${speed === s ? 'bg-[#3fb8a0] text-[#06100e]' : 'border border-[#3fb8a0]/40 text-[#3fb8a0]'}`}>
-                    {s}×
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {error && <p role="alert" className="rounded border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-sm text-rose-200">{error}</p>}
+            {error && <p role="alert" className="rounded-md border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-sm text-rose-200">{error}</p>}
 
             {finished && result && (
-              <div role="status" className={`rounded-xl border p-4 ${result.solved ? 'border-emerald-400/50 bg-emerald-950/30' : 'border-amber-400/40 bg-amber-950/20'}`}>
+              <div role="status" className={`${panel} p-4 ${result.solved ? 'border-emerald-500/40' : 'border-amber-500/40'}`}>
                 {result.solved ? (
                   <>
-                    <p className="font-serif text-lg tracking-widest text-emerald-300">COURSE CLEARED</p>
-                    <p className="font-mono text-sm">{formatTime(result.time)} · {result.blocks} blocks</p>
+                    <p className="text-lg font-semibold text-emerald-300">Course cleared</p>
+                    <p className="mt-0.5 text-sm text-[#ece8df]/85">
+                      {formatTime(result.time)} + {result.blocks} blocks = <b className="text-white">{total!.toFixed(1)} score</b>
+                    </p>
                     {record && (
-                      <p className="mt-1 text-sm text-[#e8dcc0]/75">
+                      <p className="mt-1 text-sm text-[#ece8df]/65">
                         {beatsRecord
-                          ? `That beats ${record.par ? 'the par run' : "Albert's record"} (${formatTime(record.time)}, ${record.blocks} blocks)!`
-                          : `${record.par ? 'Par' : "Albert's record"}: ${formatTime(record.time)}, ${record.blocks} blocks. Can you go faster?`}
+                          ? `That beats ${record.par ? 'the par run' : "Albert's record"} (${(totalOf(record) / 10).toFixed(1)}).`
+                          : `${record.par ? 'Par' : "Albert's record"} is ${(totalOf(record) / 10).toFixed(1)} (${formatTime(record.time)}, ${record.blocks} blocks). Try fewer blocks or a shorter route.`}
                       </p>
                     )}
 
+                    {nextId(level.id) && (
+                      <button onClick={() => setLevelId(nextId(level.id)!)} className="mt-3 inline-flex items-center gap-2 rounded-md border border-[#ff6a2b] px-4 py-2 text-sm font-semibold text-[#ffb08a] hover:bg-[#ff6a2b]/10">
+                        Next level →
+                      </button>
+                    )}
                     {!submitted?.saved && (
-                      <form
-                        onSubmit={(e) => { e.preventDefault(); submit(); }}
-                        className="mt-3 flex flex-wrap items-center gap-2"
-                      >
+                      <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="mt-3 flex flex-wrap items-center gap-2">
                         {!isAdmin && (
                           <input
                             value={nick}
                             onChange={(e) => setNick(e.target.value)}
                             maxLength={16}
-                            placeholder="Pick a nickname"
+                            placeholder="Nickname"
                             aria-label="Nickname"
-                            className="w-44 rounded border border-[#c9a24b]/50 bg-[#050c0b] px-3 py-1.5 text-sm text-[#e8dcc0] outline-none focus:border-[#7dffc4]"
+                            className="w-40 rounded-md border border-white/20 bg-[#121316] px-3 py-2 text-sm outline-none focus:border-[#ff6a2b]"
                           />
                         )}
                         <button
                           disabled={submitting || (!isAdmin && nick.trim().length < 2)}
-                          className="inline-flex items-center gap-2 rounded-full bg-[#3fb8a0] px-4 py-1.5 font-mono text-xs font-bold tracking-widest text-[#06100e] disabled:opacity-40"
+                          className="inline-flex items-center gap-2 rounded-md bg-[#ece8df] px-4 py-2 text-sm font-semibold text-[#121316] disabled:opacity-40"
                         >
-                          <Trophy size={13} /> {submitting ? 'SUBMITTING…' : isAdmin ? 'SET MY RECORD' : 'POST TO LEADERBOARD'}
+                          <Trophy size={14} /> {submitting ? 'Submitting…' : isAdmin ? 'Set my record' : 'Post to leaderboard'}
                         </button>
                       </form>
                     )}
                     {submitted && (
-                      <p className={`mt-2 text-sm ${submitted.saved ? 'text-[#7dffc4]' : 'text-rose-300'}`}>
+                      <p className={`mt-2 text-sm ${submitted.saved ? 'text-emerald-300' : 'text-rose-300'}`}>
                         {submitted.saved
                           ? submitted.isAdmin
                             ? 'Record saved.'
-                            : `${submitted.improved ? 'Saved' : 'Your earlier run was faster, kept that one'}. Rank #${submitted.rank}.${submitted.beatRecord ? ' You beat Albert, and he has been notified.' : ''}`
+                            : `${submitted.improved ? 'Saved' : 'Your earlier run was better, so I kept that one'}. Rank #${submitted.rank}.${submitted.beatRecord ? ' You beat Albert, and he has been notified.' : ''}`
                           : submitted.detail || (submitted.configured === false ? 'The leaderboard is not switched on yet.' : 'Could not save.')}
                       </p>
                     )}
                   </>
                 ) : (
                   <>
-                    <p className="font-serif text-lg tracking-widest text-amber-300">NOT QUITE</p>
-                    <p className="text-sm text-[#e8dcc0]/80">{REASONS[result.reason] || 'The course was not completed.'} Edit your blocks and run again.</p>
+                    <p className="text-lg font-semibold text-amber-300">Not quite</p>
+                    <p className="text-sm text-[#ece8df]/80">{REASONS[result.reason] || 'The course was not completed.'} Edit your blocks and run again.</p>
                   </>
                 )}
               </div>
             )}
           </section>
 
-          {/* Right: editor + leaderboard */}
-          <section aria-label="Program and leaderboard" className="space-y-4">
-            <div className="rounded-xl border border-[#c9a24b]/40 bg-[#0b1513] p-3">
-              <div className="mb-3 flex items-center gap-1 font-mono text-[11px]" role="tablist">
+          <section aria-label="Program and leaderboard" className="space-y-5">
+            <Garage chosen={chosen} needs={needs} disabled={playing} onChange={(v) => { setChosen(v); localStorage.setItem(VEHICLE_KEY, JSON.stringify(v)); setResult(null); setFinished(false); setStepIdx(0); setPlaying(false); }} />
+            <div className={`${panel} p-3`}>
+              <div className="mb-3 flex items-center gap-1 text-sm" role="tablist">
                 {(['blocks', 'python', 'c'] as const).map((t) => (
                   <button
                     key={t}
                     role="tab"
                     aria-selected={tab === t}
                     onClick={() => setTab(t)}
-                    className={`rounded-full px-3 py-1 uppercase tracking-widest ${tab === t ? 'bg-[#c9a24b] font-bold text-[#0b1513]' : 'border border-[#c9a24b]/40 text-[#e8dcc0]/70'}`}
+                    className={`rounded-md px-3 py-1.5 ${tab === t ? 'bg-white/15 font-semibold text-white' : 'text-[#ece8df]/60 hover:text-[#ece8df]'}`}
                   >
-                    {t === 'c' ? 'Arduino C' : t}
+                    {t === 'blocks' ? 'Blocks' : t === 'python' ? 'Python' : 'Arduino C'}
                   </button>
                 ))}
-                <span className="ml-auto hidden text-[10px] text-[#e8dcc0]/40 sm:inline">
-                  {tab === 'blocks' ? 'easy mode' : 'read-only view · write-your-own levels coming'}
+                <span className="ml-auto hidden text-xs text-[#ece8df]/40 sm:inline">
+                  {tab === 'blocks' ? '' : 'Read-only for now'}
                 </span>
               </div>
               {tab === 'blocks' ? (
-                <BlockEditor program={program} onChange={setProgram} target={target} onTarget={setTarget} disabled={playing} />
+                <BlockEditor program={program} onChange={setProgram} target={target} onTarget={setTarget} disabled={playing} vehicle={vehicle} />
               ) : (
-                <pre className="max-h-[420px] overflow-auto rounded-lg border border-[#c9a24b]/25 bg-[#050c0b] p-3 font-mono text-[12px] leading-relaxed text-[#7dffc4]">
+                <pre className="max-h-[420px] overflow-auto rounded-md border border-white/10 bg-[#121316] p-3 font-mono text-[12px] leading-relaxed text-[#ece8df]/90">
                   <code>{code || '# add blocks to see the code'}</code>
                 </pre>
               )}
             </div>
 
-            <div className="rounded-xl border border-[#c9a24b]/40 bg-[#0b1513] p-3">
-              <h2 className="mb-2 flex items-center gap-2 font-serif text-lg tracking-widest">
-                <Trophy size={16} className="text-[#c9a24b]" /> LEADERBOARD · {level.name}
+            <div className={`${panel} p-3`}>
+              <h2 className="mb-2 flex items-center gap-2 text-lg font-semibold">
+                <Trophy size={16} className="text-[#ff6a2b]" /> Leaderboard: {level.name}
               </h2>
               {record && (
-                <p className="mb-2 rounded border border-amber-400/30 bg-amber-500/5 px-2 py-1.5 font-mono text-xs text-amber-200">
-                  {record.par ? 'PAR (reference run)' : "ALBERT'S RECORD"}: {formatTime(record.time)} · {record.blocks} blocks
+                <p className="mb-3 rounded-md border border-[#ff6a2b]/30 bg-[#ff6a2b]/5 px-3 py-2 text-sm">
+                  <span className="text-[#ff9a6b]">{record.par ? 'Par run' : "Albert's record"}</span>{' '}
+                  {(totalOf(record) / 10).toFixed(1)} <span className="text-[#ece8df]/50">({formatTime(record.time)}, {record.blocks} blocks)</span>
                 </p>
               )}
-              {board === null && <p className="text-sm text-[#e8dcc0]/50">Loading…</p>}
+              {board === null && <p className="text-sm text-[#ece8df]/50">Loading…</p>}
               {board && !board.configured && (
-                <p className="text-sm text-[#e8dcc0]/60">The online leaderboard is not switched on yet. You can still play and beat the par time.</p>
+                <p className="text-sm text-[#ece8df]/60">The online leaderboard is not switched on yet. You can still play and beat the par score.</p>
               )}
-              {board?.configured && board.top.length === 0 && <p className="text-sm text-[#e8dcc0]/60">No runs yet. Be the first.</p>}
+              {board?.configured && board.top.length === 0 && <p className="text-sm text-[#ece8df]/60">No runs yet. Be the first.</p>}
               {board?.configured && board.top.length > 0 && (
-                <ol className="space-y-1 font-mono text-xs">
+                <ol className="space-y-1 text-sm">
                   {board.top.map((e, i) => (
-                    <li key={e.nick} className={`flex items-center gap-3 rounded px-2 py-1 ${e.nick === 'ALBERT' ? 'bg-amber-500/10 text-amber-200' : 'bg-[#050c0b]'}`}>
-                      <span className="w-5 text-[#c9a24b]">{i + 1}</span>
+                    <li key={e.nick} className={`flex items-center gap-3 rounded-md px-2 py-1.5 ${e.nick === 'ALBERT' ? 'bg-[#ff6a2b]/10 text-[#ffb08a]' : 'bg-[#121316]'}`}>
+                      <span className="w-5 text-[#ece8df]/45">{i + 1}</span>
                       <span className="flex-1 truncate">{e.nick}</span>
-                      <span>{formatTime(e.time)}</span>
-                      <span className="w-14 text-right text-[#e8dcc0]/50">{e.blocks} blk</span>
+                      <span className="font-semibold">{(totalOf(e) / 10).toFixed(1)}</span>
+                      <span className="hidden w-28 text-right text-xs text-[#ece8df]/45 sm:inline">{formatTime(e.time)} · {e.blocks} blk</span>
                       {isAdmin && e.nick !== 'ALBERT' && (
                         <button
                           aria-label={`Remove ${e.nick}`}
                           onClick={async () => { if (confirm(`Remove ${e.nick} from the leaderboard?`)) { await removeEntry(level.id, e.nick); loadBoard(); } }}
                           className="text-rose-400 hover:text-white"
                         >
-                          <Trash2 size={12} />
+                          <Trash2 size={13} />
                         </button>
                       )}
                     </li>
@@ -398,6 +420,35 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
               )}
             </div>
           </section>
+        </div>
+      </div>
+
+      {/* Action bar: always on screen, so Run is never hunted for */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#121316]/95 backdrop-blur" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+          <div className="min-w-0 flex-1 text-xs leading-tight text-[#ece8df]/60">
+            <p className="text-sm font-semibold text-[#ece8df]">{status}</p>
+            <p className="truncate">
+              {elapsed}s · {countBlocks(program)} blocks · score {live.toFixed(1)}
+            </p>
+          </div>
+          <button
+            onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}
+            aria-label={`Playback speed ${speed}x. Tap to change.`}
+            className="h-11 rounded-md border border-white/20 px-3 text-sm text-[#ece8df]/80"
+          >
+            {speed}×
+          </button>
+          <button onClick={reset} className="inline-flex h-11 items-center gap-1.5 rounded-md border border-white/20 px-3 text-sm text-[#ece8df]/80 hover:border-white/40">
+            <RotateCcw size={15} /> <span className="hidden sm:inline">Reset</span>
+          </button>
+          <button
+            onClick={run}
+            disabled={playing}
+            className="inline-flex h-12 min-w-[7.5rem] items-center justify-center gap-2 rounded-md bg-[#ff6a2b] px-6 text-base font-bold text-[#1a0d06] shadow-[0_2px_0_#b8430f] transition active:translate-y-px active:shadow-none disabled:opacity-60"
+          >
+            <Play size={17} fill="currentColor" /> Run
+          </button>
         </div>
       </div>
     </div>

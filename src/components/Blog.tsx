@@ -519,7 +519,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
   }, [selectedPost, newer, older]);
 
   return (
-    <section id="journal" className={`py-20 bg-blueprint-grid bg-[#090d16] border-t border-sky-950/40 relative ${!teaser ? 'pt-28' : ''}`}>
+    <section id="journal" className={`py-20 bg-blueprint-grid bg-[#121316] border-t border-sky-950/40 relative ${!teaser ? 'pt-28' : ''}`}>
       <div className="absolute inset-0 bg-dot-grid opacity-30 pointer-events-none"></div>
 
       <div className="container mx-auto px-4 md:px-6 z-10 relative">
@@ -554,7 +554,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
         <div className="mb-12 border-b border-sky-950/80 pb-6 flex flex-col md:flex-row md:items-end justify-between relative">
           <div>
             <span className="font-mono-tech text-xs text-sky-500 uppercase tracking-widest cursor-pointer" onDoubleClick={() => setIsAuthModalOpen(true)}>
-              // LOG_DEVICES_ENTRY
+              Journal
             </span>
             <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight mt-1">
               Engineering <span className="text-sky-400">Journal</span>
@@ -749,7 +749,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
 
 
               <div>
-                <label className="block text-slate-400 mb-1.5 uppercase">// Password</label>
+                <label className="block text-slate-400 mb-1.5 uppercase">Password</label>
                 <input 
                   type="password" 
                   value={authPassword}
@@ -762,7 +762,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
 
               {!hasCredentials && (
                 <div>
-                  <label className="block text-slate-400 mb-1.5 uppercase">// Confirm Password</label>
+                  <label className="block text-slate-400 mb-1.5 uppercase">Confirm Password</label>
                   <input 
                     type="password" 
                     value={authConfirmPassword}
@@ -819,7 +819,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
             
             <form onSubmit={handleSavePost} className="p-6 space-y-4 text-slate-300 font-mono-tech text-xs">
               <div>
-                <label className="block text-slate-400 mb-1.5 uppercase">// Log Title</label>
+                <label className="block text-slate-400 mb-1.5 uppercase">Log Title</label>
                 <input 
                   type="text" 
                   value={title}
@@ -833,7 +833,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <div className="flex justify-between items-center mb-1.5">
-                    <label className="block text-slate-400 uppercase">// Category</label>
+                    <label className="block text-slate-400 uppercase">Category</label>
                     <button
                       type="button"
                       onClick={() => setShowAddCategoryInput(!showAddCategoryInput)}
@@ -874,7 +874,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
                 </div>
 
                 <div>
-                  <label className="block text-slate-400 mb-1.5 uppercase">// Status</label>
+                  <label className="block text-slate-400 mb-1.5 uppercase">Status</label>
                   <label className="flex items-center gap-2 rounded-lg border border-sky-950 bg-slate-950 px-4 py-2.5 text-white">
                     <input type="checkbox" checked={isDraft} onChange={(e) => setIsDraft(e.target.checked)} />
                     Draft (hidden from visitors)
@@ -884,7 +884,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1.5 uppercase">// Short Abstract</label>
+                <label className="block text-slate-400 mb-1.5 uppercase">Short Abstract</label>
                 <input 
                   type="text" 
                   value={excerpt}
@@ -897,7 +897,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
 
               <div>
                 <div className="flex justify-between items-center mb-1.5">
-                  <label className="block text-slate-400 uppercase">// Log Content (Markdown support)</label>
+                  <label className="block text-slate-400 uppercase">Log Content (Markdown support)</label>
                   <div className="flex gap-2">
                     <button
                       type="button"
@@ -966,9 +966,9 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
               const max = el.scrollHeight - el.clientHeight;
               setProgress(max > 0 ? el.scrollTop / max : 0);
             }}
-            className="absolute inset-x-0 bottom-0 top-0 mx-auto max-w-3xl overflow-y-auto border-x border-sky-950/70 bg-[#0a0f1a] shadow-2xl md:top-4 md:bottom-4 md:rounded-2xl md:border"
+            className="absolute inset-x-0 bottom-0 top-0 mx-auto max-w-3xl overflow-y-auto border-x border-sky-950/70 bg-[#17181b] shadow-2xl md:top-4 md:bottom-4 md:rounded-2xl md:border"
           >
-            <div className="sticky top-0 z-10 bg-[#0a0f1a]/95 backdrop-blur">
+            <div className="sticky top-0 z-10 bg-[#17181b]/95 backdrop-blur">
               <div className="h-0.5 bg-sky-950">
                 <div className="h-full bg-sky-400 transition-[width] duration-100" style={{ width: `${Math.round(progress * 100)}%` }} />
               </div>

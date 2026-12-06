@@ -234,7 +234,7 @@ const Goals: React.FC = () => {
     setIsModalOpen(false);
   };
   return (
-    <section id="roadmap" className="py-20 bg-blueprint-grid bg-[#090d16] border-t border-sky-950/40 relative">
+    <section id="roadmap" className="py-20 bg-blueprint-grid bg-[#121316] border-t border-sky-950/40 relative">
       <div className="absolute inset-0 bg-dot-grid opacity-30 pointer-events-none"></div>
       
       <div className="container mx-auto px-4 md:px-6 z-10 relative">
@@ -242,7 +242,7 @@ const Goals: React.FC = () => {
         {/* Section Header */}
         <div className="mb-12 border-b border-sky-950/80 pb-6 flex flex-col md:flex-row md:items-end justify-between">
           <div>
-            <span className="font-mono-tech text-xs text-sky-500 uppercase tracking-widest">// FLIGHT_PLAN.cfg</span>
+            <span className="font-mono-tech text-xs text-sky-500 uppercase tracking-widest">Roadmap</span>
             <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight mt-1">
               Project <span className="text-sky-400">Roadmap</span>
             </h2>
@@ -382,7 +382,7 @@ const Goals: React.FC = () => {
 
             <form onSubmit={handleSaveModal} className="space-y-4 font-sans text-xs">
               <div>
-                <label className="block text-slate-400 font-mono-tech text-[9px] uppercase tracking-wider mb-1.5">// Goal Title</label>
+                <label className="block text-slate-400 font-mono-tech text-[9px] uppercase tracking-wider mb-1.5">Goal Title</label>
                 <input 
                   type="text" 
                   value={title} 
@@ -394,7 +394,7 @@ const Goals: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-slate-400 font-mono-tech text-[9px] uppercase tracking-wider mb-1.5">// Description</label>
+                <label className="block text-slate-400 font-mono-tech text-[9px] uppercase tracking-wider mb-1.5">Description</label>
                 <textarea 
                   value={description} 
                   onChange={(e) => setDescription(e.target.value)}
@@ -406,7 +406,7 @@ const Goals: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-slate-400 font-mono-tech text-[9px] uppercase tracking-wider mb-1.5">// Roadmap Lane</label>
+                  <label className="block text-slate-400 font-mono-tech text-[9px] uppercase tracking-wider mb-1.5">Roadmap Lane</label>
                   <select 
                     value={targetLaneId} 
                     onChange={(e) => setTargetLaneId(e.target.value)}
@@ -420,7 +420,7 @@ const Goals: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-slate-400 font-mono-tech text-[9px] uppercase tracking-wider mb-1.5">// Timeframe</label>
+                  <label className="block text-slate-400 font-mono-tech text-[9px] uppercase tracking-wider mb-1.5">Timeframe</label>
                   <input 
                     type="text" 
                     value={timeframe} 

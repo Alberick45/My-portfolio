@@ -6,15 +6,15 @@
 //      RESEND_API_KEY + ALERT_EMAIL (optional, for the "someone beat you" email).
 import crypto from 'crypto';
 import { getLevel } from '../shared/game/levels.js';
-import { simulate, validateProgram } from '../shared/game/engine.js';
+import { simulate, validateProgram, decodeScore, normalizeVehicle, totalOf } from '../shared/game/engine.js';
 import { safeEqual } from './_auth.js';
 
 const ADMIN_NICK = 'ALBERT';
 const RL_MAX = 12; // submissions per minute per visitor
 
 const cfg = () => {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || process.env.STORAGE_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || process.env.STORAGE_REST_API_TOKEN;
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || process.env.STORAGE_REST_API_URL || process.env.STORAGE_KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || process.env.STORAGE_REST_API_TOKEN || process.env.STORAGE_KV_REST_API_TOKEN;
   return url && token ? { url: url.replace(/\/$/, ''), token } : null;
 };
 
@@ -30,13 +30,12 @@ const cmd = async (c, args) => {
 
 const parSolution = (level) => {
   const r = simulate(level, level.par);
-  return { nick: 'PAR', time: r.time, blocks: r.blocks, score: r.score, par: true };
+  return { nick: 'PAR', time: r.time, blocks: r.blocks, parts: r.parts, score: r.score, par: true };
 };
 
 const decode = (member, score) => ({
   nick: member,
-  time: Math.floor(score / 100),
-  blocks: score % 100,
+  ...decodeScore(score),
   score,
 });
 
@@ -65,8 +64,8 @@ async function sendAlert({ nick, level, result, record }) {
         subject: `${nick} beat your record on "${level.name}"`,
         text:
           `${nick} just beat the record on ${level.name}.\n\n` +
-          `Their run: ${(result.time / 10).toFixed(1)} s, ${result.blocks} blocks\n` +
-          `Record:    ${(record.time / 10).toFixed(1)} s, ${record.blocks} blocks (${record.par ? 'par' : 'yours'})\n\n` +
+          `Their run: score ${(totalOf(result) / 10).toFixed(1)} (${(result.time / 10).toFixed(1)} s, ${result.blocks} blocks)\n` +
+          `Record:    score ${(totalOf(record) / 10).toFixed(1)} (${(record.time / 10).toFixed(1)} s, ${record.blocks} blocks, ${record.par ? 'par' : 'yours'})\n\n` +
           `Log in and take it back.`,
       }),
     });
@@ -109,9 +108,10 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ detail: 'Method not allowed' });
 
   const { level: levelId, nickname, program } = req.body || {};
+  const vehicle = normalizeVehicle(req.body?.vehicle);
   const level = getLevel(String(levelId));
   if (!level) return res.status(400).json({ detail: 'Unknown level' });
-  const bad = validateProgram(program);
+  const bad = validateProgram(program, vehicle);
   if (bad) return res.status(400).json({ detail: bad });
 
   // Admin runs set Albert's record. A wrong token is rejected, not silently treated as a guest.
@@ -134,8 +134,8 @@ export default async function handler(req, res) {
     if (/^(albert|par|admin)$/i.test(nick)) return res.status(400).json({ detail: 'That nickname is reserved.' });
   }
 
-  const result = simulate(level, program);
-  const summary = { solved: result.solved, reason: result.reason, time: result.time, blocks: result.blocks, score: result.score };
+  const result = simulate(level, program, vehicle);
+  const summary = { solved: result.solved, reason: result.reason, time: result.time, blocks: result.blocks, parts: result.parts, score: result.score };
   if (!result.solved) return res.status(200).json({ ...summary, saved: false });
   if (!c) return res.status(200).json({ ...summary, saved: false, configured: false });
 
@@ -154,8 +154,8 @@ export default async function handler(req, res) {
     const improved = prev === null || result.score < Number(prev);
     if (improved) {
       await cmd(c, ['ZADD', key, result.score, nick]);
-      const json = JSON.stringify(program);
-      if (json.length <= 6000) await cmd(c, ['HSET', `game:prog:${level.id}`, nick, json]);
+      const json = JSON.stringify({ program, vehicle });
+      if (json.length <= 20000) await cmd(c, ['HSET', `game:prog:${level.id}`, nick, json]);
     }
     const rank = (await cmd(c, ['ZRANK', key, nick])) + 1;
     const beatRecord = !isAdmin && improved && result.score < before.record.score;

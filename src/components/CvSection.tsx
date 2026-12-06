@@ -3,7 +3,7 @@ import { Download, ExternalLink, FileText } from 'lucide-react';
 import { PROFILE } from '../config/siteContent';
 
 const CvSection: React.FC = () => (
-  <section id="cv" className="relative border-t border-sky-950/40 bg-blueprint-grid bg-[#090d16] py-20">
+  <section id="cv" className="relative border-t border-sky-950/40 bg-blueprint-grid bg-[#121316] py-20">
     <div className="container mx-auto px-4 md:px-6">
       <div className="mx-auto max-w-4xl">
         <div className="mb-6 flex items-center gap-3 font-mono-tech">

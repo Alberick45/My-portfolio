@@ -10,6 +10,8 @@ const PY_COND: Record<string, string> = {
   holding: 'holding()',
   atGoal: 'at_goal()',
   binMatches: 'bin_matches()',
+  crateAhead: 'crate_ahead()',
+  slotAhead: 'slot_ahead()',
 };
 
 const C_COND: Record<string, string> = {
@@ -19,6 +21,8 @@ const C_COND: Record<string, string> = {
   holding: 'holding()',
   atGoal: 'atGoal()',
   binMatches: 'binMatches()',
+  crateAhead: 'crateAhead()',
+  slotAhead: 'slotAhead()',
 };
 
 const cond = (map: Record<string, string>, raw: string, notWord: string) =>
