@@ -454,14 +454,14 @@ export const WORKSHOP_DATA = {
   contact: {
     title: "CRT Terminal Control Station",
     placard: "TERMINAL.EXE",
-    email: "albertbaidenamissah@proton.me",
+    email: "albertbaidenamissah@gmail.com",
     phone: "+233 20 850 6317",
     location: "Tema, Ghana (studying in Tarkwa)",
     github: "https://github.com/Alberick45",
     linkedin: "https://linkedin.com/in/albert-baiden-amissah",
     summary: "Direct comms station. Walk up to send an inquiry or query capability commands via `/help`.",
     bullets: [
-      "Email: albertbaidenamissah@proton.me",
+      "Email: albertbaidenamissah@gmail.com",
       "Phone: +233 20 850 6317",
       "Type `/help` in the terminal to inspect interactive registry commands."
     ]

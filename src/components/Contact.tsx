@@ -24,7 +24,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
   };
 
   const triggerMailtoFallback = () => {
-    const mailtoUrl = `mailto:albertbaidenamissah@proton.me?subject=${encodeURIComponent(
+    const mailtoUrl = `mailto:albertbaidenamissah@gmail.com?subject=${encodeURIComponent(
       formData.subject || 'Portfolio Inquiry'
     )}&body=${encodeURIComponent(
       `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
@@ -237,8 +237,8 @@ const Contact: React.FC<ContactProps> = ({ onOpenTerminal }) => {
                 </div>
                 <div>
                   <h4 className="font-mono-tech font-bold text-xs text-white uppercase">01. Comms Address</h4>
-                  <p className="text-slate-300 text-sm mt-1">albertbaidenamissah@proton.me</p>
-                  <a href="mailto:albertbaidenamissah@proton.me" className="text-sky-400 hover:underline text-xs mt-1.5 inline-block font-mono-tech">
+                  <p className="text-slate-300 text-sm mt-1">albertbaidenamissah@gmail.com</p>
+                  <a href="mailto:albertbaidenamissah@gmail.com" className="text-sky-400 hover:underline text-xs mt-1.5 inline-block font-mono-tech">
                     [MAIL_CLIENT.exe]
                   </a>
                 </div>

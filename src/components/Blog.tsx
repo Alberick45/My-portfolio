@@ -711,7 +711,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
               I read every message. Tell me what I got wrong, or what you would build differently.
             </p>
             <a
-              href="mailto:albertbaidenamissah@proton.me"
+              href="mailto:albertbaidenamissah@gmail.com"
               className="inline-block rounded-lg bg-sky-500 px-5 py-2.5 font-mono-tech text-xs font-bold uppercase text-slate-950 hover:bg-sky-400"
             >
               Email Albert

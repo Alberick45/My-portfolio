@@ -4,7 +4,7 @@
 // Items marked TODO need a real number or link from you; delete the line if you have none.
 
 #let name = "Albert Baiden-Amissah"
-#let email = "albertbaidenamissah@proton.me"
+#let email = "albertbaidenamissah@gmail.com"
 #let github = "github.com/Alberick45"
 #let linkedin = "linkedin.com/in/albert-baiden-amissah" // TODO: confirm this URL is live (the old PDF had a placeholder).
 #let personal-site = "my-portfolio-ten-theta-68.vercel.app"

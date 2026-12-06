@@ -68,7 +68,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
                 <Linkedin size={16} />
               </a>
               <a
-                href="mailto:albertbaidenamissah@proton.me"
+                href="mailto:albertbaidenamissah@gmail.com"
                 className="p-2 bg-slate-900/90 border border-sky-950 hover:border-sky-400/40 text-slate-400 hover:text-sky-300 rounded-lg transition-colors"
                 aria-label="Email"
               >
@@ -114,7 +114,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
               </h3>
               <ul className="space-y-1.5 text-slate-400 font-sans text-xs">
                 <li className="font-mono-tech text-[11px] text-sky-300">LOC: Tema, Ghana · Tarkwa (school)</li>
-                <li className="font-mono-tech text-[10px] break-all text-slate-400">albertbaidenamissah@proton.me</li>
+                <li className="font-mono-tech text-[10px] break-all text-slate-400">albertbaidenamissah@gmail.com</li>
                 <li className="font-mono-tech text-[11px] text-slate-400">+233 20 850 6317</li>
               </ul>
             </div>

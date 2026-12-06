@@ -1,6 +1,16 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Play, RotateCcw, Trophy, Trash2, Lightbulb } from 'lucide-react';
 import Board from './Board';
+const Board3D = lazy(() => import('./Board3D'));
+
+const hasWebGL = () => {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+};
 import BlockEditor, { stripIds } from './BlockEditor';
 import { toC, toPython } from './codegen';
 import { LEVELS } from '../../../shared/game/levels';
@@ -42,6 +52,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   const [playing, setPlaying] = useState(false);
   const [finished, setFinished] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [view3d, setView3d] = useState(() => localStorage.getItem('arena_view') !== '2d' && hasWebGL());
 
   const [board, setBoard] = useState<BoardData | null>(null);
   const [nick, setNick] = useState(() => localStorage.getItem(NICK_KEY) || '');
@@ -220,7 +231,27 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
                   <span>BLOCKS <b className="text-[#7dffc4]">{countBlocks(program)}</b></span>
                 </div>
               </div>
-              <Board level={level} step={step} angle={angle} />
+              <div className="mb-2 flex justify-end gap-1 font-mono text-[11px]" role="group" aria-label="View">
+                {(['3d', '2d'] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => { setView3d(v === '3d'); localStorage.setItem('arena_view', v); }}
+                    aria-pressed={view3d === (v === '3d')}
+                    className={`rounded border px-2 py-0.5 uppercase ${view3d === (v === '3d') ? 'border-[#7dffc4] text-[#7dffc4]' : 'border-[#c9a24b]/30 text-[#e8dcc0]/60'}`}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+              {view3d ? (
+                <Suspense fallback={<div className="aspect-[4/3] w-full animate-pulse rounded-lg bg-[#0b1210]" />}>
+                  <Board3D level={level} step={step} angle={angle} />
+                </Suspense>
+              ) : (
+                <Board level={level} step={step} angle={angle} />
+              )}
+              {view3d && <p className="mt-1 text-[10px] text-[#e8dcc0]/40">Drag to rotate · scroll to zoom</p>}
               <p className="mt-2 flex items-start gap-1.5 text-xs text-[#e8dcc0]/60">
                 <Lightbulb size={13} className="mt-0.5 shrink-0 text-[#c9a24b]" /> {level.tip}
               </p>

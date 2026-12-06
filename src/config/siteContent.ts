@@ -22,7 +22,7 @@ export const PROFILE = {
   seeking: 'Seeking an internship in embedded web development, software development or IoT.',
   summary:
     'Fourth-year Computer Science & Engineering student and former IoT Head at Aaenics. I build across embedded firmware, web and mobile, and take ideas from CAD and prototype to working systems.',
-  email: 'albertbaidenamissah@proton.me',
+  email: 'albertbaidenamissah@gmail.com',
   github: 'https://github.com/Alberick45',
   linkedin: 'https://linkedin.com/in/albert-baiden-amissah',
   cv: '/resume.pdf',
