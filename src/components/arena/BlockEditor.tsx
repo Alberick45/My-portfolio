@@ -260,7 +260,7 @@ const BlockEditor: React.FC<Props> = ({ program, onChange, target, onTarget, dis
       >
         <p className="mb-1.5 text-[11px] font-medium text-[#ff9a6b]">Program (starts here)</p>
         {seq(program)}
-        {program.length === 0 && <p className="py-3 text-center text-xs text-[#ece8df]/40">Tap a block above to start programming.</p>}
+        {program.length === 0 && <p className="py-4 text-center text-sm leading-relaxed text-[#ece8df]/70">Your list is empty. Tap <b className="text-[#ffb08a]">+ Move forward</b> above to add the first instruction, then press <b className="text-[#ffb08a]">Run</b>.</p>}
         <button
           type="button"
           disabled={disabled}

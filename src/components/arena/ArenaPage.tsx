@@ -21,6 +21,7 @@ import LevelPicker, { nextId } from './LevelPicker';
 import Garage from './Garage';
 import ShareButton from '../ShareButton';
 import AdminAlerts from './AdminAlerts';
+import HowToPlay from './HowToPlay';
 import { challengeUrl, readChallenge } from '../../lib/share';
 import { getVisitorNumber } from '../../lib/visits';
 import { fetchBoard, removeEntry, submitRun, type BoardData, type SubmitResult } from '../../lib/game';
@@ -114,6 +115,8 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   const [error, setError] = useState('');
   const timer = useRef<number | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
+  const jumpToEditor = () => editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   useEffect(() => {
     const on = () => setIsAdmin(!!sessionStorage.getItem('admin_token'));
@@ -303,9 +306,8 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
               <ArrowLeft size={15} /> Portfolio
             </button>
             <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Beat Albert</h1>
-            <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#ece8df]/65">
-              Program the robot to finish each job. Your score is the run time, plus {(BLOCK_WEIGHT / 10).toFixed(1)} s for every block, plus the cost of the
-              parts on your vehicle. Loops beat copy-paste and a lean vehicle beats a loaded one. Lowest score wins.
+            <p className="mt-1 max-w-xl text-base leading-relaxed text-[#ece8df]/75">
+              Give a little robot instructions so it finishes each job. The lowest score wins.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -336,6 +338,8 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
 
         {isAdmin && <AdminAlerts onOpenLevel={setLevelId} />}
 
+        <HowToPlay onJump={jumpToEditor} />
+
         <LevelPicker levelId={level.id} onSelect={setLevelId} done={done} />
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -343,8 +347,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
             <div ref={boardRef} className={`${panel} scroll-mt-4 p-3`}>
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold">{level.name}</h2>
-                  <p className="text-sm text-[#ece8df]/70">{level.brief}</p>
+                  <h2 className="text-xl font-semibold">{level.name}</h2>
                 </div>
                 <div className="flex shrink-0 overflow-hidden rounded-md border border-white/15 text-xs" role="group" aria-label="View">
                   {(['3d', '2d'] as const).map((v) => (
@@ -360,6 +363,24 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
                   ))}
                 </div>
               </div>
+              <div className="mb-3 rounded-lg border border-[#ff6a2b]/30 bg-[#ff6a2b]/[0.07] p-3.5">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#ffb08a]">Your job</p>
+                <p className="mt-1 text-base font-medium leading-snug text-white">{level.brief}</p>
+                {level.legend && level.legend.length > 0 && (
+                  <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-[#ece8df]/90">
+                    {level.legend.map((l) => (
+                      <li key={l.color} className="flex items-center gap-2">
+                        <span className="inline-block h-3.5 w-3.5 rounded-sm" style={{ background: { red: '#d9453a', blue: '#2f7be0', yellow: '#f2c230', green: '#3fae4a' }[l.color] }} />
+                        {l.item} → {l.bin}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="mt-2.5 flex items-start gap-2 text-sm leading-snug text-[#ece8df]/80">
+                  <Lightbulb size={16} className="mt-0.5 shrink-0 text-[#ff6a2b]" />
+                  <span><b className="text-[#ffb08a]">Tip:</b> {level.tip}{view3d ? ' Drag the board to look around.' : ''}</span>
+                </p>
+              </div>
               {view3d ? (
                 <Suspense fallback={<div className="aspect-[4/3] w-full animate-pulse rounded-md bg-[#17181b]" />}>
                   <Board3D level={level} step={step} angle={angle} vehicle={vehicle} />
@@ -367,20 +388,6 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
               ) : (
                 <Board level={level} step={step} angle={angle} />
               )}
-              {level.legend && level.legend.length > 0 && (
-                <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#ece8df]/70">
-                  {level.legend.map((l) => (
-                    <li key={l.color} className="flex items-center gap-1.5">
-                      <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: { red: '#d9453a', blue: '#2f7be0', yellow: '#f2c230', green: '#3fae4a' }[l.color] }} />
-                      {l.item} → {l.bin}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <p className="mt-2 flex items-start gap-1.5 text-xs text-[#ece8df]/55">
-                <Lightbulb size={13} className="mt-0.5 shrink-0 text-[#ff6a2b]" />
-                <span>{level.tip}{view3d ? ' Drag the board to look around.' : ''}</span>
-              </p>
             </div>
 
             {error && <p role="alert" className="rounded-md border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-sm text-rose-200">{error}</p>}
@@ -463,11 +470,18 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
                 )}
               </div>
             )}
+            <button
+              type="button"
+              onClick={jumpToEditor}
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#ff6a2b]/50 bg-[#ff6a2b]/10 px-4 py-3 text-sm font-semibold text-[#ffb08a] lg:hidden"
+            >
+              Build my program ↓
+            </button>
           </section>
 
           <section aria-label="Program and leaderboard" className="space-y-5">
             <Garage chosen={chosen} needs={needs} disabled={playing} onChange={(v) => { setChosen(v); localStorage.setItem(VEHICLE_KEY, JSON.stringify(v)); setResult(null); setFinished(false); setStepIdx(0); setPlaying(false); }} />
-            <div className={`${panel} p-3`}>
+            <div ref={editorRef} className={`${panel} scroll-mt-4 p-3`}>
               <div className="mb-3 flex items-center gap-1 text-sm" role="tablist">
                 {(['blocks', 'python', 'c'] as const).map((t) => (
                   <button
@@ -537,7 +551,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1 text-xs leading-tight text-[#ece8df]/60">
             <p className="text-sm font-semibold text-[#ece8df]">{status}</p>
-            <p className="truncate">
+            <p>
               {elapsed}s · {countBlocks(activeProgram)} blocks · score {live.toFixed(1)}
             </p>
           </div>
