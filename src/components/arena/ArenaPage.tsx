@@ -16,14 +16,15 @@ import { toC, toPython } from './codegen';
 import CodeEditor from './CodeEditor';
 import { parseProgram } from '../../../shared/game/lang';
 import { getLevel } from '../../../shared/game/levels';
-import { BATTERIES, BLOCK_WEIGHT, DRIVE_DEFAULTS, PARTS, countBlocks, formatTime, neededParts, partsCost, simulate, totalOf, validateProgram, type Node, type PartKey, type SimResult, type Vehicle } from '../../../shared/game/engine';
+import { BATTERIES, BLOCK_WEIGHT, DRIVE_DEFAULTS, PARTS, countBlocks, formatTime, minimalVehicle, neededParts, normalizeVehicle, partsCost, simulate, totalOf, validateProgram, type Node, type PartKey, type SimResult, type Vehicle } from '../../../shared/game/engine';
 import { COND_DOCS } from './commands';
 import LevelPicker, { nextId } from './LevelPicker';
 import Garage from './Garage';
 import ShareButton from '../ShareButton';
 import AdminAlerts from './AdminAlerts';
 import HowToPlay from './HowToPlay';
-import { challengeUrl, readChallenge } from '../../lib/share';
+import DifficultyPicker from './DifficultyPicker';
+import { challengeUrl, readChallenge, MODES, type Mode } from '../../lib/share';
 import { getVisitorNumber } from '../../lib/visits';
 import { fetchBoard, removeEntry, submitRun, type BoardData, type SubmitResult } from '../../lib/game';
 
@@ -32,6 +33,7 @@ const AUTOPOST_KEY = 'arena_autopost';
 const LEVEL_KEY = 'arena_level';
 const CODE_KEY = 'arena_code_v1';
 const DONE_KEY = 'arena_done_v1';
+const MODE_KEY = 'arena_mode';
 const VEHICLE_KEY = 'arena_vehicle_v1';
 const DEFAULT_VEHICLE: Vehicle = { gripper: false, plow: false, ir: false, ultrasonic: false, line: false, color: false, turbo: false, ...DRIVE_DEFAULTS, wired: false, wiring: {} };
 
@@ -77,6 +79,11 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   useEffect(() => {
     if (window.location.search) window.history.replaceState({}, '', window.location.pathname);
   }, []);
+  const [mode, setModeState] = useState<Mode>(() => {
+    if (challenge?.mode) return challenge.mode;
+    const saved = localStorage.getItem(MODE_KEY) || '';
+    return (MODES as string[]).includes(saved) ? (saved as Mode) : 'easy';
+  });
   const [levelId, setLevelId] = useState(() => {
     if (challenge) return challenge.level;
     const saved = localStorage.getItem(LEVEL_KEY) || 'l1';
@@ -86,8 +93,6 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   const [done, setDone] = useState<Record<string, number>>(() => loadJson(DONE_KEY, {}));
   const [chosen, setChosen] = useState<Vehicle>(() => ({ ...DEFAULT_VEHICLE, ...loadJson<Partial<Vehicle>>(VEHICLE_KEY, {}), sensor: undefined } as Vehicle));
   const needs = useMemo(() => neededParts(level), [level]);
-  // Nothing is fitted for the player: if the job needs a part and it is not chosen, the run fails and says why.
-  const vehicle = chosen;
   useEffect(() => localStorage.setItem(LEVEL_KEY, levelId), [levelId]);
   const [programs, setPrograms] = useState<Record<string, Node[]>>(loadPrograms);
   const program = programs[level.id] || [];
@@ -107,6 +112,15 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   const [nick, setNick] = useState(() => localStorage.getItem(NICK_KEY) || '');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<SubmitResult | null>(null);
+  const changeMode = (m: Mode) => {
+    setModeState(m);
+    localStorage.setItem(MODE_KEY, m);
+    setResult(null);
+    setFinished(false);
+    setStepIdx(0);
+    setPlaying(false);
+    setSubmitted(null);
+  };
   const [autoPost, setAutoPost] = useState(() => localStorage.getItem(AUTOPOST_KEY) === '1');
   const autoDone = useRef<unknown>(null);
   // No nickname typed: post as "Visitor 1042" (this browser's own number).
@@ -128,13 +142,13 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   }, []);
 
   const loadBoard = useCallback(() => {
-    fetchBoard(level.id).then((b) => {
+    fetchBoard(level.id, mode).then((b) => {
       if (b) return setBoard(b);
       // API unreachable (local dev or outage): fall back to the reference par run.
       const par = simulate(level, level.par);
       setBoard({ configured: false, top: [], total: 0, record: { nick: 'PAR', time: par.time, blocks: par.blocks, parts: par.parts, score: par.score, par: true } });
     });
-  }, [level]);
+  }, [level, mode]);
 
   useEffect(() => {
     setResult(null);
@@ -152,6 +166,16 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   const parsed = useMemo(() => (tab === 'blocks' ? null : parseProgram(tab, text)), [tab, text]);
   const parseError = parsed && parsed.error ? parsed.error : null;
   const activeProgram: Node[] = tab === 'blocks' ? stripIds(program) : parsed && parsed.program ? parsed.program : [];
+  // Easy: the parts this program needs are fitted for you (turbo is still your choice).
+  // Hard: only what you chose, and weight and battery matter. Extreme: Hard, and you wire every part.
+  const rawVehicle = mode === 'easy' ? normalizeVehicle({ ...minimalVehicle(level, activeProgram), turbo: chosen.turbo }) : { ...chosen, wired: mode === 'extreme' };
+  const vKey = JSON.stringify(rawVehicle);
+  const vehicle = useMemo(() => JSON.parse(vKey) as Vehicle, [vKey]); // stable identity, so the 3D robot is not rebuilt every render
+  const dk = (id: string) => (mode === 'easy' ? id : `${mode}:${id}`);
+  const doneView = useMemo(
+    () => Object.fromEntries(Object.entries(done).filter(([k]) => (mode === 'easy' ? !k.includes(':') : k.startsWith(`${mode}:`))).map(([k, v]) => [k.replace(/^[a-z]+:/, ''), v])),
+    [done, mode],
+  );
 
   const setText = (v: string) => {
     if (tab === 'blocks') return;
@@ -254,7 +278,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
     if (!result?.solved) return;
     setSubmitting(true);
     if (!isAdmin && typedNick) localStorage.setItem(NICK_KEY, typedNick);
-    const res = await submitRun(level.id, effectiveNick, activeProgram, vehicle, tab === 'blocks' ? undefined : { lang: tab, code: text });
+    const res = await submitRun(level.id, effectiveNick, activeProgram, vehicle, tab === 'blocks' ? undefined : { lang: tab, code: text }, mode);
     setSubmitted(res);
     setSubmitting(false);
     loadBoard();
@@ -271,12 +295,12 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
     if (!(finished && result?.solved)) return;
     const t = totalOf(result);
     setDone((d) => {
-      if (d[level.id] && d[level.id] <= t) return d;
-      const n = { ...d, [level.id]: t };
+      if (d[dk(level.id)] && d[dk(level.id)] <= t) return d;
+      const n = { ...d, [dk(level.id)]: t };
       localStorage.setItem(DONE_KEY, JSON.stringify(n));
       return n;
     });
-  }, [finished, result, level.id]);
+  }, [finished, result, level.id, mode]);
 
   // Save automatically. Admin: any run that beats the current record is stored as Albert's record.
   // Players: only when they opted in and have a valid nickname, and only for a personal best.
@@ -288,7 +312,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
       if (rec && !rec.par && t >= totalOf(rec)) return;
     } else {
       if (!autoPost || !nickOk) return;
-      const prev = done[level.id];
+      const prev = done[dk(level.id)];
       if (prev && prev <= t) return;
     }
     autoDone.current = result;
@@ -322,7 +346,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
               align="right"
               label="Challenge a friend"
               title="Beat Albert"
-              url={challengeUrl(level.id, { beat: record ? totalOf(record) : undefined })}
+              url={challengeUrl(level.id, { beat: record ? totalOf(record) : undefined, mode })}
               text={`Can you beat Albert's robot on "${level.name}"? ${record ? `Score to beat: ${(totalOf(record) / 10).toFixed(1)}.` : ''} Program it with blocks, Python or Arduino C.`}
               className="[&>button]:px-3 [&>button]:py-2 [&>button]:text-sm"
             />
@@ -339,11 +363,13 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
           </div>
         )}
 
-        {isAdmin && <AdminAlerts onOpenLevel={setLevelId} />}
+        {isAdmin && <AdminAlerts onOpenLevel={(id, m) => { setLevelId(id); changeMode(m); }} />}
 
         <HowToPlay onJump={jumpToEditor} />
 
-        <LevelPicker levelId={level.id} onSelect={setLevelId} done={done} />
+        <DifficultyPicker mode={mode} onChange={changeMode} disabled={playing} />
+
+        <LevelPicker levelId={level.id} onSelect={setLevelId} done={doneView} />
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <section aria-label="Arena" className="space-y-4">
@@ -420,7 +446,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
                       variant="ghost"
                       label="Challenge a friend with this score"
                       title="Beat Albert"
-                      url={challengeUrl(level.id, { beat: Math.round(total! * 10), from: effectiveNick })}
+                      url={challengeUrl(level.id, { beat: Math.round(total! * 10), from: effectiveNick, mode })}
                       text={`I cleared "${level.name}" with a score of ${total!.toFixed(1)} in Albert's robot game. Can you beat it?`}
                       className="ml-1 mt-3 align-middle [&>button]:text-[#ffb08a]"
                     />
@@ -557,7 +583,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
           </section>
 
           <section aria-label="Program and leaderboard" className="space-y-5">
-            <Garage chosen={chosen} needs={needs} disabled={playing} onChange={(v) => { setChosen(v); localStorage.setItem(VEHICLE_KEY, JSON.stringify(v)); setResult(null); setFinished(false); setStepIdx(0); setPlaying(false); }} />
+            <Garage mode={mode} fitted={vehicle} chosen={chosen} needs={needs} disabled={playing} onChange={(v) => { setChosen(v); localStorage.setItem(VEHICLE_KEY, JSON.stringify(v)); setResult(null); setFinished(false); setStepIdx(0); setPlaying(false); }} />
             <div ref={editorRef} className={`${panel} scroll-mt-4 p-3`}>
               <div className="mb-3 flex items-center gap-1 text-sm" role="tablist">
                 {(['blocks', 'python', 'c'] as const).map((t) => (
@@ -608,7 +634,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
                       {isAdmin && e.nick !== 'ALBERT' && (
                         <button
                           aria-label={`Remove ${e.nick}`}
-                          onClick={async () => { if (confirm(`Remove ${e.nick} from the leaderboard?`)) { await removeEntry(level.id, e.nick); loadBoard(); } }}
+                          onClick={async () => { if (confirm(`Remove ${e.nick} from the leaderboard?`)) { await removeEntry(level.id, e.nick, mode); loadBoard(); } }}
                           className="text-rose-400 hover:text-white"
                         >
                           <Trash2 size={13} />

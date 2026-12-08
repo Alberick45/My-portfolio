@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, Mail, Check, AlertTriangle } from 'lucide-react';
 import { fetchAlerts, sendTestEmail, type AlertsData } from '../../lib/game';
+import type { Mode } from '../../lib/share';
 
 const SEEN_KEY = 'arena_alerts_seen';
 
@@ -13,7 +14,7 @@ const ago = (t: number) => {
 };
 
 // Admin-only. Shows who has beaten your records, whether email is working, and lets you test it.
-const AdminAlerts: React.FC<{ onOpenLevel: (id: string) => void }> = ({ onOpenLevel }) => {
+const AdminAlerts: React.FC<{ onOpenLevel: (id: string, mode: Mode) => void }> = ({ onOpenLevel }) => {
   const [data, setData] = useState<AlertsData | null>(null);
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(() => Number(localStorage.getItem(SEEN_KEY) || 0));
@@ -103,7 +104,7 @@ const AdminAlerts: React.FC<{ onOpenLevel: (id: string) => void }> = ({ onOpenLe
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <span>
                             <b className="text-white">{a.nick}</b> beat {a.par ? 'par' : 'your record'} on{' '}
-                            <button onClick={() => onOpenLevel(a.level)} className="text-[#ffb08a] underline underline-offset-2">{a.name}</button>
+                            <button onClick={() => onOpenLevel(a.level, a.mode || 'easy')} className="text-[#ffb08a] underline underline-offset-2">{a.name}</button>{a.mode && a.mode !== 'easy' && <span className="ml-1.5 rounded bg-white/10 px-1.5 py-0.5 text-[10px] uppercase text-[#ece8df]/70">{a.mode}</span>}
                           </span>
                           <span className="text-xs text-[#ece8df]/45">{ago(a.t)}</span>
                         </div>

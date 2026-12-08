@@ -1,5 +1,6 @@
 import { adminHeaders } from './adminAuth';
 import type { Node, Vehicle } from '../../shared/game/engine';
+import type { Mode } from './share';
 
 export interface Entry {
   nick: string;
@@ -32,9 +33,9 @@ export interface SubmitResult {
   detail?: string;
 }
 
-export async function fetchBoard(levelId: string): Promise<BoardData | null> {
+export async function fetchBoard(levelId: string, mode: Mode = 'easy'): Promise<BoardData | null> {
   try {
-    const r = await fetch(`/api/game?level=${encodeURIComponent(levelId)}`);
+    const r = await fetch(`/api/game?level=${encodeURIComponent(levelId)}&mode=${mode}`);
     if (!r.ok) return null;
     return await r.json();
   } catch {
@@ -42,12 +43,12 @@ export async function fetchBoard(levelId: string): Promise<BoardData | null> {
   }
 }
 
-export async function submitRun(levelId: string, nickname: string, program: Node[], vehicle: Vehicle, source?: { lang: 'python' | 'c'; code: string }): Promise<SubmitResult> {
+export async function submitRun(levelId: string, nickname: string, program: Node[], vehicle: Vehicle, source?: { lang: 'python' | 'c'; code: string }, mode: Mode = 'easy'): Promise<SubmitResult> {
   try {
     const r = await fetch('/api/game', {
       method: 'POST',
       headers: adminHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ level: levelId, nickname, program, vehicle, ...(source || {}) }),
+      body: JSON.stringify({ level: levelId, nickname, program, vehicle, mode, ...(source || {}) }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return { solved: false, saved: false, detail: j.detail || `Server said ${r.status}` };
@@ -62,6 +63,7 @@ export interface AlertEntry {
   nick: string;
   level: string;
   name: string;
+  mode?: Mode;
   score: number; // tenths
   record: number; // tenths
   par: boolean;
@@ -100,12 +102,12 @@ export async function sendTestEmail(): Promise<{ ok: boolean; error?: string }> 
   }
 }
 
-export async function removeEntry(levelId: string, nickname: string): Promise<boolean> {
+export async function removeEntry(levelId: string, nickname: string, mode: Mode = 'easy'): Promise<boolean> {
   try {
     const r = await fetch('/api/game', {
       method: 'DELETE',
       headers: adminHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ level: levelId, nickname }),
+      body: JSON.stringify({ level: levelId, nickname, mode }),
     });
     return r.ok;
   } catch {

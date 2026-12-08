@@ -2,8 +2,11 @@ import React from 'react';
 import { BATTERIES, COND_NEEDS, DRIVERS, MOTORS, PARTS, vehicleStats, type PartKey, type Vehicle } from '../../../shared/game/engine';
 import { COND_DOCS } from './commands';
 import WiringPanel from './WiringPanel';
+import type { Mode } from '../../lib/share';
 
 interface Props {
+  mode: Mode;
+  fitted: Vehicle; // the vehicle that will really run (in Easy this includes the parts fitted for you)
   chosen: Vehicle;
   needs: Partial<Record<PartKey, boolean>>;
   onChange: (v: Vehicle) => void;
@@ -50,10 +53,47 @@ const Pick: React.FC<{ title: string; value: string; options: Choice[]; disabled
   </fieldset>
 );
 
-const Garage: React.FC<Props> = ({ chosen, needs, onChange, disabled }) => {
+const Garage: React.FC<Props> = ({ mode, fitted, chosen, needs, onChange, disabled }) => {
   const total =
     (Object.keys(PARTS) as PartKey[]).reduce((s, k) => s + (chosen[k] ? PARTS[k].cost : 0), 0) +
     MOTORS[chosen.motor].cost + DRIVERS[chosen.driver].cost + BATTERIES[chosen.battery].cost;
+  if (mode === 'easy') {
+    const auto = (Object.keys(PARTS) as PartKey[]).filter((k) => fitted[k] && k !== 'turbo');
+    const cost = (Object.keys(PARTS) as PartKey[]).reduce((s, k) => s + (fitted[k] ? PARTS[k].cost : 0), 0);
+    return (
+      <details id="garage" open={typeof window !== 'undefined' && window.innerWidth >= 1024} className="scroll-mt-4 rounded-lg border border-white/10 bg-[#1b1c20]">
+        <summary className="flex cursor-pointer select-none items-center justify-between px-3 py-2.5 text-sm font-semibold">
+          <span>Garage</span>
+          <span className="text-xs font-normal text-[#ece8df]/55">parts add {(cost / 10).toFixed(1)} to your score</span>
+        </summary>
+        <div className="space-y-3 border-t border-white/10 p-3 text-sm">
+          <div>
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#ece8df]/40">Fitted for you</p>
+            {auto.length === 0 ? (
+              <p className="text-[#ece8df]/60">Nothing needed yet. Add blocks and the right parts appear here.</p>
+            ) : (
+              <ul className="space-y-1">
+                {auto.map((k) => (
+                  <li key={k} className="flex items-baseline justify-between gap-2">
+                    <span>{PARTS[k].label}</span>
+                    <span className="text-xs text-[#ece8df]/50">+{(PARTS[k].cost / 10).toFixed(1)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <label className="flex cursor-pointer items-start gap-3 rounded-md px-1 py-1.5 hover:bg-white/5">
+            <input type="checkbox" checked={!!chosen.turbo} disabled={disabled} onChange={(e) => onChange({ ...chosen, turbo: e.target.checked })} className="mt-1 h-4 w-4 accent-[#ff6a2b]" />
+            <span className="min-w-0 flex-1">
+              <span className="flex items-baseline justify-between gap-2"><span className="font-medium">{PARTS.turbo.label}</span><span className="text-xs text-[#ece8df]/50">+{(PARTS.turbo.cost / 10).toFixed(1)}</span></span>
+              <span className="block text-xs leading-relaxed text-[#ece8df]/55">{PARTS.turbo.what}</span>
+            </span>
+          </label>
+          <p className="text-xs leading-snug text-[#ece8df]/45">Want to pick the sensors, motor and battery yourself? Switch to Hard.</p>
+        </div>
+      </details>
+    );
+  }
   const rig = vehicleStats(chosen, false);
   const loaded = vehicleStats(chosen, true);
   const pct = Math.min(100, Math.round((loaded.mass / rig.capacity) * 100));
@@ -124,25 +164,13 @@ const Garage: React.FC<Props> = ({ chosen, needs, onChange, disabled }) => {
             <p><b className="text-white">Battery:</b> {rig.battery.toLocaleString()} units</p>
           </div>
         </div>
-        <div>
-          <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wide text-[#ece8df]/40">Wiring</p>
-          <label className="flex cursor-pointer items-start gap-3 rounded-md px-2 py-1.5 hover:bg-white/5">
-            <input
-              type="checkbox"
-              checked={chosen.wired}
-              disabled={disabled}
-              onChange={(e) => onChange({ ...chosen, wired: e.target.checked })}
-              className="mt-1 h-4 w-4 accent-[#ff6a2b]"
-            />
-            <span>
-              <span className="block text-sm font-medium">I will wire it myself <span className="ml-1 text-xs font-normal text-[#ffb08a]">extra challenge, no score change</span></span>
-              <span className="block text-xs leading-relaxed text-[#ece8df]/55">
-                Off: every part is wired for you. On: connect each wire to the right Arduino pin. A wrong wire means that part does not work, and the run shows exactly which wire is wrong.
-              </span>
-            </span>
-          </label>
-          {chosen.wired && <div className="mt-2"><WiringPanel vehicle={chosen} disabled={disabled} onChange={(wiring) => onChange({ ...chosen, wiring })} /></div>}
-        </div>
+        {mode === 'extreme' && (
+          <div>
+            <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wide text-[#ece8df]/40">Wiring</p>
+            <p className="mb-2 px-2 text-xs leading-relaxed text-[#ece8df]/55">Connect each wire to the right Arduino pin. A wrong wire means that part does not work, and the run shows exactly which wire is wrong.</p>
+            <WiringPanel vehicle={{ ...chosen, wired: true }} disabled={disabled} onChange={(wiring) => onChange({ ...chosen, wiring })} />
+          </div>
+        )}
         <p className="px-2 text-[11px] leading-snug text-[#ece8df]/45">
           A sensor you do not fit still lets you add the block, but the robot stops there when it runs and tells you what it could not read.
         </p>

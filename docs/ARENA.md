@@ -65,7 +65,23 @@ every item whose colour has a bin has been delivered to that bin; and, if there 
 
 150 blocks, nesting depth 6, loop budget 9000 iterations, 1800 actions per run. These stop endless programs.
 
-## 3. The vehicle (Garage)
+## 3. Difficulty and the vehicle (Garage)
+
+### Three difficulties
+
+A selector at the top of `/arena` (remembered in the browser, also settable with `?mode=hard`):
+
+| | Easy (default) | Hard (developer mode) | Extreme |
+|---|---|---|---|
+| Parts | the parts a program needs are fitted for you; turbo is optional | you choose every part | you choose every part |
+| Sensors | fitted from the conditions you use | pick IR, ultrasonic, line, colour yourself | same as Hard |
+| Motor, driver, battery | fixed defaults, no weight or battery | your choice, weight and battery matter | same as Hard |
+| Wiring | none | none | you wire every part to the Arduino |
+
+Each difficulty has its **own leaderboard and its own Albert record** (`game:lb:<level>` for Easy, `game:lb:<level>:hard`,
+`:extreme`). Easy is the original game with its original scores. The server decides the vehicle from the difficulty,
+so a client cannot claim parts it is not allowed: Easy ignores the submitted parts (except turbo), Hard ignores any
+wiring, Extreme requires correct wiring. Alert emails and the alert panel name the difficulty and link to it.
 
 Parts cost score, so a lean vehicle is a strategy. Nothing is fitted for the player: if a program needs a part
 that is not fitted, the run still plays and then fails visibly (the robot stops at that block, or a crate does not
@@ -113,12 +129,12 @@ timings exactly, so every existing par score is unchanged.
 
 ### Hand-wiring (optional)
 
-A checkbox in the Garage turns on **I will wire it myself**. Then the motor driver and every fitted sensor or
+In Extreme the Garage shows an Arduino wiring panel. The motor driver and every fitted sensor or
 gripper need each wire connected to a suitable Arduino Uno pin (`shared/game/wiring.js`): motor speed and the
 gripper signal need a ~PWM pin, the line sensor an analog pin, every signal its own pin, sensors VCC on 5V and
 every part a GND. A wrong wire kills that part: bad driver wiring means the motors never turn; a mis-wired sensor
 or gripper stops the run at the block that uses it. The result panel lists each bad wire and why. It changes no
-scores. A "Show me a working layout" button gives a hint. Off by default (everything is wired for you).
+scores. A "Show me a working layout" button gives a hint. Easy and Hard wire everything for you.
 
 ### Missing parts
 
@@ -251,7 +267,7 @@ model shows its parts (gripper arms, plow blade, sensor mast, turbo wheels and s
 | `.../BlockEditor.tsx`, `CodeEditor.tsx` | Block and text editors |
 | `.../Garage.tsx`, `LevelPicker.tsx`, `commands.ts`, `codegen.ts` | Parts, level menu, command docs, blocks to text |
 
-**Storage** (Upstash Redis over REST): `game:lb:<level>` sorted set of scores, `game:prog:<level>` hash of each
+**Storage** (Upstash Redis over REST): `game:lb:<level>[:hard|:extreme]` sorted set of scores, `game:prog:<level>[:hard|:extreme]` hash of each
 player's stored program, source and vehicle, `game:rl:<hash>` rate-limit counters, `portfolio:visits` counter.
 
 **Environment variables**: `ADMIN_TOKEN` (admin runs and moderation), Upstash (`STORAGE_KV_REST_API_URL` and

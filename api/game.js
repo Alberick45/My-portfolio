@@ -7,10 +7,25 @@
 import crypto from 'crypto';
 import { getLevel } from '../shared/game/levels.js';
 import { parseProgram } from '../shared/game/lang.js';
-import { simulate, validateProgram, decodeScore, normalizeVehicle, totalOf } from '../shared/game/engine.js';
+import { simulate, validateProgram, decodeScore, normalizeVehicle, minimalVehicle, totalOf } from '../shared/game/engine.js';
 import { safeEqual } from './_auth.js';
 
 const ADMIN_NICK = 'ALBERT';
+
+// Three difficulties, each with its own leaderboard and record. Easy keeps the original keys, so existing
+// records stay where they were.
+const MODES = ['easy', 'hard', 'extreme'];
+const modeOf = (m) => (MODES.includes(m) ? m : 'easy');
+const sfx = (mode) => (mode === 'easy' ? '' : `:${mode}`);
+
+// The server decides the vehicle, so a client cannot claim parts the difficulty does not allow.
+//   easy:    parts the program needs are fitted automatically (turbo is the player's choice)
+//   hard:    the player's own vehicle, no hand-wiring
+//   extreme: the player's own vehicle, and every wire must be right
+const vehicleFor = (mode, level, program, sub) => {
+  if (mode === 'easy') return normalizeVehicle({ ...minimalVehicle(level, program), turbo: !!sub?.turbo });
+  return normalizeVehicle({ ...(sub || {}), wired: mode === 'extreme', wiring: mode === 'extreme' ? sub?.wiring : {} });
+};
 const RL_MAX = 12; // submissions per minute per visitor
 
 const cfg = () => {
@@ -40,8 +55,8 @@ const decode = (member, score) => ({
   score,
 });
 
-async function board(c, level) {
-  const key = `game:lb:${level.id}`;
+async function board(c, level, mode) {
+  const key = `game:lb:${level.id}${sfx(mode)}`;
   const raw = await cmd(c, ['ZRANGE', key, 0, 9, 'WITHSCORES']);
   const top = [];
   for (let i = 0; i < raw.length; i += 2) top.push(decode(raw[i], Number(raw[i + 1])));
@@ -81,10 +96,11 @@ const siteOrigin = (req) => {
   return /^[\w.-]+(:\d+)?$/.test(host) ? `https://${host}` : 'https://my-portfolio-ten-theta-68.vercel.app';
 };
 
-function sendAlert({ nick, level, result, record, origin }) {
+function sendAlert({ nick, level, result, record, origin, mode }) {
+  const tag = mode === 'easy' ? '' : ` (${mode})`;
   return sendMail(
-    `${nick} beat your record on "${level.name}"`,
-    `${nick} just beat the record on ${level.name}.
+    `${nick} beat your record on "${level.name}"${tag}`,
+    `${nick} just beat the record on ${level.name}${tag}.
 
 ` +
       `Their run: score ${(totalOf(result) / 10).toFixed(1)} (${(result.time / 10).toFixed(1)} s, ${result.blocks} blocks)
@@ -93,7 +109,7 @@ function sendAlert({ nick, level, result, record, origin }) {
 
 ` +
       `Take it back (log in with sudo first):
-${origin}/arena?level=${encodeURIComponent(level.id)}`,
+${origin}/arena?level=${encodeURIComponent(level.id)}${mode === 'easy' ? '' : `&mode=${mode}`}`,
   );
 }
 
@@ -131,7 +147,7 @@ export default async function handler(req, res) {
     const par = parSolution(level);
     if (!c) return res.status(200).json({ configured: false, top: [], record: par, total: 0 });
     try {
-      return res.status(200).json({ configured: true, ...(await board(c, level)) });
+      return res.status(200).json({ configured: true, mode: modeOf(req.query?.mode), ...(await board(c, level, modeOf(req.query?.mode))) });
     } catch {
       return res.status(200).json({ configured: false, top: [], record: par, total: 0 });
     }
@@ -143,11 +159,11 @@ export default async function handler(req, res) {
     const supplied = String(req.headers['authorization'] || '').replace(/^Bearer /, '');
     if (!expected || !supplied || !safeEqual(supplied, expected)) return res.status(401).json({ detail: 'Unauthorized' });
     if (!c) return res.status(503).json({ detail: 'Leaderboard storage not configured' });
-    const { level: levelId, nickname } = req.body || {};
+    const { level: levelId, nickname, mode: dm } = req.body || {};
     const level = getLevel(String(levelId));
     if (!level || typeof nickname !== 'string') return res.status(400).json({ detail: 'Bad request' });
-    await cmd(c, ['ZREM', `game:lb:${level.id}`, nickname]);
-    await cmd(c, ['HDEL', `game:prog:${level.id}`, nickname]);
+    await cmd(c, ['ZREM', `game:lb:${level.id}${sfx(modeOf(dm))}`, nickname]);
+    await cmd(c, ['HDEL', `game:prog:${level.id}${sfx(modeOf(dm))}`, nickname]);
     return res.status(200).json({ ok: true });
   }
 
@@ -161,7 +177,7 @@ export default async function handler(req, res) {
 
   const { level: levelId, nickname, lang, code } = req.body || {};
   let { program } = req.body || {};
-  const vehicle = normalizeVehicle(req.body?.vehicle);
+  const mode = modeOf(req.body?.mode);
   const level = getLevel(String(levelId));
   if (!level) return res.status(400).json({ detail: 'Unknown level' });
   if (lang) {
@@ -170,6 +186,8 @@ export default async function handler(req, res) {
     if (parsed.error) return res.status(400).json({ detail: `Line ${parsed.error.line}: ${parsed.error.message}` });
     program = parsed.program;
   }
+  if (!Array.isArray(program)) return res.status(400).json({ detail: 'Program must be a list of blocks.' });
+  const vehicle = vehicleFor(mode, level, program, req.body?.vehicle);
   const bad = validateProgram(program, vehicle);
   if (bad) return res.status(400).json({ detail: bad });
 
@@ -207,25 +225,25 @@ export default async function handler(req, res) {
       if (n > RL_MAX) return res.status(429).json({ detail: 'Slow down a little and try again in a minute.' });
     }
 
-    const key = `game:lb:${level.id}`;
-    const before = await board(c, level);
+    const key = `game:lb:${level.id}${sfx(mode)}`;
+    const before = await board(c, level, mode);
     const prev = await cmd(c, ['ZSCORE', key, nick]);
     const improved = prev === null || result.score < Number(prev);
     if (improved) {
       await cmd(c, ['ZADD', key, result.score, nick]);
       const json = JSON.stringify({ program, vehicle, lang: lang || 'blocks', code: lang ? code : undefined });
-      if (json.length <= 20000) await cmd(c, ['HSET', `game:prog:${level.id}`, nick, json]);
+      if (json.length <= 20000) await cmd(c, ['HSET', `game:prog:${level.id}${sfx(mode)}`, nick, json]);
     }
     const rank = (await cmd(c, ['ZRANK', key, nick])) + 1;
     const beatRecord = !isAdmin && improved && result.score < before.record.score;
     let alerted = false;
     if (beatRecord) {
       // Log first so the on-site alert works even when email is not set up or fails.
-      const mail = await sendAlert({ nick, level, result, record: before.record, origin: siteOrigin(req) });
+      const mail = await sendAlert({ nick, level, result, record: before.record, origin: siteOrigin(req), mode });
       alerted = mail.ok;
       try {
         await cmd(c, ['LPUSH', 'game:alerts', JSON.stringify({
-          t: Date.now(), nick, level: level.id, name: level.name,
+          t: Date.now(), nick, level: level.id, name: level.name, mode,
           score: totalOf(result), record: totalOf(before.record), par: !!before.record.par,
           emailed: mail.ok, error: mail.ok ? undefined : mail.error,
         })]);
@@ -240,6 +258,7 @@ export default async function handler(req, res) {
       beatRecord,
       alerted,
       isAdmin,
+      mode,
     });
   } catch {
     return res.status(200).json({ ...summary, saved: false, detail: 'Leaderboard is unavailable right now.' });
