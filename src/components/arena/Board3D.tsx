@@ -173,17 +173,42 @@ function buildRobot(v: Vehicle): { group: THREE.Group; held: THREE.Group } {
     arm2.position.x = 0.22;
     g.add(blade, arm1, arm2);
   }
-  if (v.sensor) {
+  const dot = (x: number, y: number, z: number, color: number, size = 0.03) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(size, 8, 8), new THREE.MeshBasicMaterial({ color }));
+    m.position.set(x, y, z);
+    g.add(m);
+  };
+  // Ultrasonic: the familiar two round "eyes" on a small mast.
+  if (v.ultrasonic) {
     const mast = box(0.04, 0.16, 0.04, 0x333333);
     mast.position.set(0, 0.5, -0.1);
     const head = box(0.2, 0.1, 0.12, 0x2e3440);
     head.position.set(0, 0.62, -0.1);
     g.add(mast, head);
-    for (const sx of [-1, 1]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff6a2b }));
-      eye.position.set(sx * 0.06, 0.62, -0.17);
-      g.add(eye);
-    }
+    for (const sx of [-1, 1]) dot(sx * 0.06, 0.62, -0.17, 0xff6a2b);
+  }
+  // IR obstacle sensor: one small dark module with a red emitter, low on the front.
+  if (v.ir) {
+    const mod = box(0.12, 0.07, 0.05, 0x1f2430);
+    mod.position.set(v.ultrasonic ? 0.16 : 0, 0.3, -0.34);
+    g.add(mod);
+    dot(v.ultrasonic ? 0.16 : 0, 0.3, -0.375, 0xff3b3b, 0.025);
+  }
+  // Line sensor: a plate under the nose with a white glow on the floor.
+  if (v.line) {
+    const plate = box(0.2, 0.03, 0.08, 0x1f2430);
+    plate.position.set(0, 0.08, -0.3);
+    g.add(plate);
+    dot(0, 0.07, -0.3, 0xf5f5f5, 0.025);
+  }
+  // Colour sensor: a small head with red, green and blue lamps.
+  if (v.color) {
+    const head = box(0.14, 0.08, 0.06, 0x2e3440);
+    head.position.set(-0.16, 0.34, -0.36);
+    g.add(head);
+    dot(-0.2, 0.34, -0.395, 0xd9453a, 0.02);
+    dot(-0.16, 0.34, -0.395, 0x3fae4a, 0.02);
+    dot(-0.12, 0.34, -0.395, 0x2f7be0, 0.02);
   }
   const held = new THREE.Group();
   held.position.set(0, 0.42, v.gripper ? -0.46 : -0.3);

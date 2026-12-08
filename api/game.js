@@ -73,7 +73,15 @@ async function sendMail(subject, text) {
   }
 }
 
-function sendAlert({ nick, level, result, record }) {
+// Public address of the site, used for the link in the email. SITE_URL wins, then the request host.
+const siteOrigin = (req) => {
+  const set = (process.env.SITE_URL || '').trim().replace(/\/+$/, '');
+  if (/^https?:\/\/[\w.-]+(:\d+)?$/.test(set)) return set;
+  const host = String(req?.headers?.['x-forwarded-host'] || req?.headers?.host || '').split(',')[0].trim();
+  return /^[\w.-]+(:\d+)?$/.test(host) ? `https://${host}` : 'https://my-portfolio-ten-theta-68.vercel.app';
+};
+
+function sendAlert({ nick, level, result, record, origin }) {
   return sendMail(
     `${nick} beat your record on "${level.name}"`,
     `${nick} just beat the record on ${level.name}.
@@ -84,7 +92,8 @@ function sendAlert({ nick, level, result, record }) {
       `Record:    score ${(totalOf(record) / 10).toFixed(1)} (${(record.time / 10).toFixed(1)} s, ${record.blocks} blocks, ${record.par ? 'par' : 'yours'})
 
 ` +
-      `Open the arena while logged in and take it back.`,
+      `Take it back (log in with sudo first):
+${origin}/arena?level=${encodeURIComponent(level.id)}`,
   );
 }
 
@@ -212,7 +221,7 @@ export default async function handler(req, res) {
     let alerted = false;
     if (beatRecord) {
       // Log first so the on-site alert works even when email is not set up or fails.
-      const mail = await sendAlert({ nick, level, result, record: before.record });
+      const mail = await sendAlert({ nick, level, result, record: before.record, origin: siteOrigin(req) });
       alerted = mail.ok;
       try {
         await cmd(c, ['LPUSH', 'game:alerts', JSON.stringify({

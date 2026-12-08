@@ -1,6 +1,9 @@
 import React, { useRef } from 'react';
 import { Check, AlertTriangle, FileDown } from 'lucide-react';
+import { COND_NEEDS, PARTS } from '../../../shared/game/engine';
 import { COMMANDS, COND_DOCS } from './commands';
+
+const needsText = (cond: string) => (COND_NEEDS[cond] || []).map((k) => PARTS[k].label).join(' or ');
 
 interface Props {
   lang: 'python' | 'c';
@@ -119,7 +122,7 @@ const CodeEditor: React.FC<Props> = ({ lang, value, onChange, error, blocks, dis
             type="button"
             disabled={disabled}
             onClick={() => insert(code, true)}
-            title={`${COND_DOCS[k]} (needs the Sensor part)`}
+            title={`${COND_DOCS[k]}. Needs: ${needsText(k)}`}
             className="rounded-md border border-[#ff6a2b]/30 bg-[#1d1f23] px-2 py-1 font-mono text-[11px] text-[#ffb08a] hover:bg-[#26282d] disabled:opacity-40"
           >
             {code}
@@ -199,11 +202,11 @@ while not at_goal():      # repeat until true
             )}
           </div>
           <div>
-            <p className="mb-1 font-semibold text-[#ece8df]">Sensors (need the Sensor part)</p>
+            <p className="mb-1 font-semibold text-[#ece8df]">Sensors (each one needs a part from the Garage)</p>
             <ul className="space-y-0.5">
               {Object.entries(SENSORS[lang]).map(([k, code]) => (
                 <li key={k}>
-                  <code className="text-[#ff9a6b]">{code}</code> <span className="text-[#ece8df]/60">{COND_DOCS[k]}</span>
+                  <code className="text-[#ff9a6b]">{code}</code> <span className="text-[#ece8df]/60">{COND_DOCS[k]}</span> <span className="text-[#ffb08a]/70">needs {needsText(k)}</span>
                 </li>
               ))}
             </ul>

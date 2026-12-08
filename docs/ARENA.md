@@ -67,17 +67,65 @@ every item whose colour has a bin has been delivered to that bin; and, if there 
 
 ## 3. The vehicle (Garage)
 
-Parts cost score, so a lean vehicle is a strategy. Levels switch on the parts they need automatically.
+Parts cost score, so a lean vehicle is a strategy. Nothing is fitted for the player: if a program needs a part
+that is not fitted, the run still plays and then fails visibly (the robot stops at that block, or a crate does not
+move), with a "Missing part" box naming the part, its cost, what went wrong and an "Add the part" button.
 
-| Part | Score cost | Does |
-|---|---|---|
-| Gripper | +0.5 | Pick up and put down. Required on levels with items. |
-| Plow | +0.8 | Push crates. Required on levels with crates. |
-| Sensor | +1.0 | Unlocks `if` and `repeat until` (all conditions). |
-| Turbo wheels | +2.0 | 0.7 s per cell instead of 1.0 s. Pays off on long routes. |
+### Tools and sensors
 
-The server enforces parts: using pick/drop without a Gripper, or any condition without a Sensor, is rejected;
-pushing without a Plow simply fails to move the crate.
+| Part | Score cost | Mass | Does |
+|---|---|---|---|
+| Gripper | +0.5 | 45 g | Pick up and put down. Needed on levels with items. Its contact switch answers `holding()`. |
+| Plow | +0.8 | 70 g | Push crates. Needed on levels with crates. |
+| Turbo wheels | +2.0 | 30 g | 0.3 s less per cell. |
+| IR obstacle sensor | +0.4 | 4 g | `front_clear()` |
+| Ultrasonic (HC-SR04) | +1.0 | 9 g | `front_clear()`, `item_ahead()`, `bin_ahead()`, `crate_ahead()` |
+| Line sensor | +0.6 | 5 g | `at_goal()`, `slot_ahead()` |
+| Colour sensor (TCS3200) | +1.2 | 8 g | `item_ahead()`, `bin_ahead()`, `bin_matches()` |
+
+Each `if` / `repeat until` condition needs one of the sensors that can read it (the table above is
+`COND_NEEDS` in `shared/game/engine.js`). A level that uses `front_clear()` and `at_goal()` needs an IR sensor
+plus a line sensor, which is +1.0, the same as the old single "Sensor".
+
+### Drivetrain (motor, driver, battery)
+
+Pick one of each. The defaults (TT motor, L298N driver, 4xAA pack) cost nothing and reproduce the original
+timings exactly, so every existing par score is unchanged.
+
+| | Cost | Mass | Notes |
+|---|---|---|---|
+| TT gear motor | free | 80 g | 1.0 s per cell, full speed up to 700 g |
+| N20 micro motor | +0.8 | 30 g | 0.8 s per cell, low energy, but only 380 g at full speed |
+| Stepper | +0.6 | 140 g | 1.2 s per cell, 0.2 s turns, 900 g, thirsty |
+| L298N driver | free | 30 g | wastes 25% of the power |
+| L293D driver | +0.3 | 8 g | only 70% of the motor's load capacity |
+| TB6612FNG driver | +0.5 | 5 g | no waste, light |
+| 4xAA pack | free | 110 g | 6,000 units |
+| 2S LiPo | +0.8 | 45 g | 9,000 units |
+| 9V block | +0.2 | 50 g | 2,500 units |
+
+- **Weight** is the 200 g body plus every part and a carried item (25 g). Above the motor/driver limit each move
+  takes longer (N20: +0.1 s per 15 g over). The Garage shows weight, limit and speed live.
+- **Battery**: every move, turn and pick costs units (more when heavy, more through a wasteful driver). Running
+  out ends the run with "battery flat" and offers bigger batteries. Parts cost is the only score effect; energy
+  is a limit, not a score term.
+- All numbers are fixed tables in `shared/game/engine.js`, so browser and server agree.
+
+### Hand-wiring (optional)
+
+A checkbox in the Garage turns on **I will wire it myself**. Then the motor driver and every fitted sensor or
+gripper need each wire connected to a suitable Arduino Uno pin (`shared/game/wiring.js`): motor speed and the
+gripper signal need a ~PWM pin, the line sensor an analog pin, every signal its own pin, sensors VCC on 5V and
+every part a GND. A wrong wire kills that part: bad driver wiring means the motors never turn; a mis-wired sensor
+or gripper stops the run at the block that uses it. The result panel lists each bad wire and why. It changes no
+scores. A "Show me a working layout" button gives a hint. Off by default (everything is wired for you).
+
+### Missing parts
+
+Nothing is fitted for the player: if a program needs a part that is not fitted, the run still plays and then
+fails visibly (the robot stops at that block, or a crate does not move). The result panel names the missing part
+or parts, what went wrong, and offers "Add" buttons. The server enforces the same rules, so a run cannot be saved
+with parts it does not have.
 
 ## 4. Scoring and ranking
 

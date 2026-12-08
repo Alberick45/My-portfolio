@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
-import type { Node, Vehicle } from '../../../shared/game/engine';
+import { COND_NEEDS, PARTS, condSupported, type Node, type Vehicle } from '../../../shared/game/engine';
 import { COMMANDS, COND_DOCS } from './commands';
 
 type Target = string; // 'root' | '<id>:body' | '<id>:then' | '<id>:else'
@@ -119,9 +119,14 @@ const BlockEditor: React.FC<Props> = ({ program, onChange, target, onTarget, dis
           aria-label="Condition"
         >
           {Object.entries(COND_LABELS).map(([k, v]) => (
-            <option key={k} value={k}>{v}</option>
+            <option key={k} value={k}>{v}{condSupported(vehicle, k) ? '' : '  (needs a part)'}</option>
           ))}
         </select>
+        {!condSupported(vehicle, base) && (
+          <span className="basis-full text-[10px] text-amber-300">
+            Not readable yet. Fit {(COND_NEEDS[base] || []).map((k) => PARTS[k as keyof typeof PARTS].label).join(' or ')}.
+          </span>
+        )}
       </span>
     );
   };
@@ -222,7 +227,7 @@ const BlockEditor: React.FC<Props> = ({ program, onChange, target, onTarget, dis
             <div key={c.key}>
               <p className="font-semibold text-[#ece8df]">
                 {c.label}
-                {c.needs && <span className="ml-2 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-normal uppercase text-[#ece8df]/60">needs {c.needs}</span>}
+                {(c.needs || c.needsLabel) && <span className="ml-2 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-normal uppercase text-[#ece8df]/60">needs {c.needsLabel || c.needs}</span>}
               </p>
               <p className="mt-0.5 leading-relaxed text-[#ece8df]/70">{c.what}</p>
               <p className="mt-0.5 text-[#ece8df]/50">Time: {c.cost}</p>
@@ -238,18 +243,19 @@ const BlockEditor: React.FC<Props> = ({ program, onChange, target, onTarget, dis
       <div className="flex flex-wrap gap-1.5" role="toolbar" aria-label="Block palette">
         {PALETTE.map((p) => {
           const doc = COMMANDS.find((c) => c.key === p.key);
-          const missing = doc?.needs && !vehicle[doc.needs];
+          // Blocks stay clickable even when the part is missing: running it shows exactly what goes wrong.
+          const missing = !!doc?.needs && !vehicle[doc.needs];
           return (
             <button
               key={p.label}
               type="button"
-              disabled={disabled || !!missing}
-              title={missing ? `Needs the ${doc!.needs} on your vehicle` : doc?.what}
+              disabled={disabled}
+              title={missing ? `Needs the ${doc!.needs} on your vehicle. You can still add it and see what happens.` : doc?.what}
               onClick={() => add(p.make)}
               className={`rounded-md border bg-[#1d1f23] px-2.5 py-1.5 text-xs transition-colors hover:bg-[#26282d] disabled:opacity-35 ${p.tone}`}
             >
               + {p.label}
-              {missing && <span className="ml-1 text-[10px] opacity-70">({doc!.needs})</span>}
+              {missing && <span className="ml-1 text-[10px] text-amber-300">(no {doc!.needs} fitted)</span>}
             </button>
           );
         })}

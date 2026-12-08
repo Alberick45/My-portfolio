@@ -16,7 +16,8 @@ import { toC, toPython } from './codegen';
 import CodeEditor from './CodeEditor';
 import { parseProgram } from '../../../shared/game/lang';
 import { getLevel } from '../../../shared/game/levels';
-import { BLOCK_WEIGHT, countBlocks, formatTime, neededParts, partsCost, simulate, totalOf, validateProgram, type Node, type SimResult, type Vehicle } from '../../../shared/game/engine';
+import { BATTERIES, BLOCK_WEIGHT, DRIVE_DEFAULTS, PARTS, countBlocks, formatTime, neededParts, partsCost, simulate, totalOf, validateProgram, type Node, type PartKey, type SimResult, type Vehicle } from '../../../shared/game/engine';
+import { COND_DOCS } from './commands';
 import LevelPicker, { nextId } from './LevelPicker';
 import Garage from './Garage';
 import ShareButton from '../ShareButton';
@@ -32,7 +33,7 @@ const LEVEL_KEY = 'arena_level';
 const CODE_KEY = 'arena_code_v1';
 const DONE_KEY = 'arena_done_v1';
 const VEHICLE_KEY = 'arena_vehicle_v1';
-const DEFAULT_VEHICLE: Vehicle = { gripper: false, plow: false, sensor: false, turbo: false };
+const DEFAULT_VEHICLE: Vehicle = { gripper: false, plow: false, ir: false, ultrasonic: false, line: false, color: false, turbo: false, ...DRIVE_DEFAULTS, wired: false, wiring: {} };
 
 const loadJson = <T,>(key: string, fallback: T): T => {
   try {
@@ -53,7 +54,11 @@ const loadPrograms = (): Record<string, Node[]> => {
 
 const REASONS: Record<string, string> = {
   unfinished: 'The program ended before reaching the goal.',
-  noGripper: 'You used pick up or put down, but the Gripper is not on your vehicle.',
+  noGripper: 'The robot reached a pick up / put down block, but there is no Gripper on the vehicle.',
+  noDrive: 'The motors never turned: the motor driver is not wired correctly.',
+  miswired: 'The robot stopped at a part that is wired wrong, so it did nothing.',
+  noPower: 'The battery ran flat before the job was done.',
+  noSensor: 'The robot reached an "if" or "repeat until" block that needs a sensor you have not fitted.',
   budget: 'The program looped for too long without finishing.',
   tooLong: 'Too many actions without finishing.',
   invalid: 'The program contained an unknown block.',
@@ -79,12 +84,10 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
   });
   const level = useMemo(() => getLevel(levelId) ?? getLevel('l1')!, [levelId]);
   const [done, setDone] = useState<Record<string, number>>(() => loadJson(DONE_KEY, {}));
-  const [chosen, setChosen] = useState<Vehicle>(() => loadJson(VEHICLE_KEY, DEFAULT_VEHICLE));
+  const [chosen, setChosen] = useState<Vehicle>(() => ({ ...DEFAULT_VEHICLE, ...loadJson<Partial<Vehicle>>(VEHICLE_KEY, {}), sensor: undefined } as Vehicle));
   const needs = useMemo(() => neededParts(level), [level]);
-  const vehicle = useMemo<Vehicle>(
-    () => ({ ...chosen, gripper: chosen.gripper || needs.gripper, plow: chosen.plow || needs.plow }),
-    [chosen, needs],
-  );
+  // Nothing is fitted for the player: if the job needs a part and it is not chosen, the run fails and says why.
+  const vehicle = chosen;
   useEffect(() => localStorage.setItem(LEVEL_KEY, levelId), [levelId]);
   const [programs, setPrograms] = useState<Record<string, Node[]>>(loadPrograms);
   const program = programs[level.id] || [];
@@ -226,7 +229,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
 
   const run = () => {
     if (parseError) return setError(`Line ${parseError.line}: ${parseError.message}`);
-    const bad = validateProgram(activeProgram, vehicle);
+    const bad = validateProgram(activeProgram); // structure only; missing parts show up as a visible failure
     if (bad) return setError(bad);
     if (activeProgram.length === 0) return setError(tab === 'blocks' ? 'Add some blocks first.' : 'Write some code first.');
     setError('');
@@ -326,7 +329,7 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
           </div>
         </header>
 
-        {challenge && challenge.level === level.id && (
+        {challenge && challenge.level === level.id && (challenge.beat || challenge.from) && (
           <div role="note" className="flex items-start justify-between gap-3 rounded-xl border border-[#ff6a2b]/40 bg-[#ff6a2b]/10 px-4 py-3 text-sm">
             <p className="text-[#ece8df]/90">
               <b className="text-[#ffb08a]">{challenge.from || 'A friend'}</b> challenged you on <b>{level.name}</b>
@@ -465,9 +468,83 @@ const ArenaPage: React.FC<Props> = ({ onExit }) => {
                 ) : (
                   <>
                     <p className="text-lg font-semibold text-amber-300">Not quite</p>
-                    <p className="text-sm text-[#ece8df]/80">{REASONS[result.reason] || 'The course was not completed.'} Edit your blocks and run again.</p>
+                    <p className="text-sm text-[#ece8df]/80">{REASONS[result.reason] || 'The course was not completed.'}</p>
+                    {(result.missingOptions || (result.plowBumps > 0 && !vehicle.plow)) && (() => {
+                      const options = (result.missingOptions || ['plow']) as PartKey[];
+                      const why = options[0] === 'plow'
+                        ? `The robot drove into a crate ${result.plowBumps} time${result.plowBumps === 1 ? '' : 's'} but the crate never moved. Without a Plow it just bumps.`
+                        : options[0] === 'gripper'
+                          ? 'It stopped on the spot, holding nothing. Look at the robot: it is facing the item and cannot grab it.'
+                          : `It stopped at the block that reads "${COND_DOCS[result.faultCond || ''] || result.faultCond}". Nothing on the vehicle can sense that, so the robot cannot decide what to do next.`;
+                      return (
+                        <div className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+                          <p className="font-semibold text-amber-200">
+                            {options.length > 1 ? 'Missing: one of these parts' : `Missing part: ${PARTS[options[0]].label}`}
+                          </p>
+                          <p className="mt-1 text-[#ece8df]/80">{why}</p>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            {options.map((part) => (
+                              <button
+                                key={part}
+                                type="button"
+                                onClick={() => { const v = { ...chosen, [part]: true }; setChosen(v); localStorage.setItem(VEHICLE_KEY, JSON.stringify(v)); setResult(null); setFinished(false); setStepIdx(0); setPlaying(false); }}
+                                className="rounded-md bg-[#ff6a2b] px-3 py-1.5 text-sm font-semibold text-[#121316]"
+                              >
+                                Add {PARTS[part].label} (+{(PARTS[part].cost / 10).toFixed(1)})
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
+                    {result.wireFault && (
+                      <div className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+                        <p className="font-semibold text-amber-200">Wiring problem: {result.wireFault.label}</p>
+                        <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[#ece8df]/85">
+                          {result.wireFault.problems.map((p) => (
+                            <li key={p.signal}><b>{p.label}:</b> {p.msg}</li>
+                          ))}
+                        </ul>
+                        <button
+                          type="button"
+                          onClick={() => { const g = document.getElementById('garage') as HTMLDetailsElement | null; if (g) { g.open = true; g.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }}
+                          className="mt-2 rounded-md bg-[#ff6a2b] px-3 py-1.5 text-sm font-semibold text-[#121316]"
+                        >
+                          Open the wiring
+                        </button>
+                      </div>
+                    )}
+                    {result.reason === 'noPower' && (
+                      <div className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+                        <p className="font-semibold text-amber-200">Battery flat: {result.energy.toLocaleString()} units used, the {BATTERIES[vehicle.battery].label} holds {result.rig.battery.toLocaleString()}</p>
+                        <p className="mt-1 text-[#ece8df]/80">
+                          Heavier vehicles, big motors and wasteful drivers drain it faster. Pick a bigger battery, a lighter build, or a more efficient driver.
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {(Object.keys(BATTERIES) as (keyof typeof BATTERIES)[]).filter((k) => BATTERIES[k].cap > result.rig.battery).map((k) => (
+                            <button
+                              key={k}
+                              type="button"
+                              onClick={() => { const v = { ...chosen, battery: k }; setChosen(v); localStorage.setItem(VEHICLE_KEY, JSON.stringify(v)); setResult(null); setFinished(false); setStepIdx(0); setPlaying(false); }}
+                              className="rounded-md bg-[#ff6a2b] px-3 py-1.5 text-sm font-semibold text-[#121316]"
+                            >
+                              Use {BATTERIES[k].label} ({BATTERIES[k].cap.toLocaleString()} units{BATTERIES[k].cost ? `, +${(BATTERIES[k].cost / 10).toFixed(1)}` : ''})
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <p className="mt-2 text-sm text-[#ece8df]/60">Edit your program and run again.</p>
                   </>
                 )}
+                <p className="mt-3 border-t border-white/10 pt-2 text-xs leading-relaxed text-[#ece8df]/55">
+                  Battery used {result.energy.toLocaleString()} of {result.rig.battery.toLocaleString()} units ({Math.round((result.energy / result.rig.battery) * 100)}%).
+                  {result.rig.slowedMoves > 0 && (
+                    <span className="text-rose-300">
+                      {' '}Overloaded: the motor and driver move {result.rig.capacity} g at full speed but your vehicle weighs {result.rig.mass} g, so {result.rig.slowedMoves} move{result.rig.slowedMoves === 1 ? '' : 's'} took longer.
+                    </span>
+                  )}
+                </p>
               </div>
             )}
             <button
