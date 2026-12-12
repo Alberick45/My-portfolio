@@ -134,10 +134,10 @@ function PortfolioApp() {
       <main>
         <Hero />
         <TechMarquee />
-        <Showcase />
-        <About />
-        <Journey />
         <Projects />
+        <Journey />
+        <About />
+        <Showcase />
         <Blog teaser={true} />
         <Goals />
         <Contact />

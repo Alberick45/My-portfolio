@@ -3,6 +3,7 @@ import { adminHeaders, adminLogin, adminLogout } from '../lib/adminAuth';
 import { Calendar, Clock, ArrowRight, ArrowLeft, Plus, X, Trash2, Edit2, Lock, Key, Search, Link2, Check } from 'lucide-react';
 import { SocialShareBar } from './3d/WorkshopModal';
 import { Markdown, readTimeLabel, wordCount } from '../lib/markdown';
+import PostCover from './motion/PostCover';
 
 interface BlogPost {
   id: string;
@@ -634,6 +635,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
               className="group panel-workshop p-6 rounded-xl border-sky-500/10 hover:border-sky-400/40 transition-all duration-300 hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between"
             >
               <div className="space-y-4">
+                <PostCover content={post.content} category={post.category} />
                 <div className="flex justify-between items-start">
                   <span className="font-mono-tech text-[10px] text-sky-400 bg-sky-950/40 border border-sky-900/50 px-2 py-0.5 rounded uppercase">
                     {post.category}
@@ -663,7 +665,7 @@ const Blog: React.FC<BlogProps> = ({ teaser = false, onOpenModal }) => {
                   <h3 className="text-lg font-bold text-white group-hover:text-sky-400 transition-colors leading-snug">
                     {post.title}
                   </h3>
-                  <p className="text-slate-400 text-xs font-sans leading-relaxed line-clamp-3">
+                  <p className="text-slate-400 text-xs font-sans leading-relaxed line-clamp-2">
                     {post.excerpt}
                   </p>
                 </div>

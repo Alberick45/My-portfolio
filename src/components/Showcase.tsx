@@ -30,16 +30,15 @@ const STATS: [number, string, string][] = [
 ];
 
 const Showcase: React.FC = () => (
-  <section id="showcase" className="relative border-t border-white/5 py-24">
+  <section id="showcase" className="relative border-t border-white/5 py-16">
     <div className="container mx-auto px-5">
-      <div className="mb-14 max-w-2xl">
-        <p className="mb-3 text-sm font-medium text-sky-400">What you are looking at</p>
-        <h2 className="text-3xl font-bold tracking-tight text-white md:text-5xl">
-          A portfolio you can <span className="text-sky-400">play with</span>.
+      <div className="mb-10 max-w-2xl">
+        <p className="mb-3 text-sm font-medium text-sky-400">Also on this site</p>
+        <h2 className="text-3xl font-bold tracking-tight text-white md:text-4xl">
+          Built like a <span className="text-sky-400">product</span>, not a list.
         </h2>
         <p className="mt-5 text-lg leading-relaxed text-slate-400">
-          Most portfolios are a list. This one is a small product: it has a game, a leaderboard, an assistant, a terminal and two
-          different looks. Here is why that matters.
+          Beyond the projects above, the site itself is something I built: a robot-programming game, a leaderboard, an assistant and two looks.
         </p>
       </div>
 

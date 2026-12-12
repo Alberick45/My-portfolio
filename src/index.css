@@ -257,3 +257,11 @@ body {
 .mod-in-li { opacity: 0; }
 .sys-ready .mod-in-li { animation: reveal-in .6s cubic-bezier(.16,1,.3,1) both; }
 @media (prefers-reduced-motion: reduce) { .mod-in, .mod-in-li { opacity: 1; animation: none !important; } .sys-tilt { transform: none !important; } }
+
+.pd-node { animation: pop-in .5s both; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .pd-node { animation: none; } }
+
+.road-line { background: repeating-linear-gradient(90deg, rgba(148,163,184,.35) 0 4px, transparent 4px 9px); }
+.road-dot { position:absolute; top:-3px; left:0; width:7px; height:7px; border-radius:9999px; background:#38bdf8; box-shadow:0 0 10px #38bdf8; animation: road-run 3.2s linear infinite; }
+@keyframes road-run { from { left:0; opacity:0; } 10% { opacity:1; } 90% { opacity:1; } to { left:100%; opacity:0; } }
+@media (prefers-reduced-motion: reduce) { .road-dot { animation: none; opacity:0; } }

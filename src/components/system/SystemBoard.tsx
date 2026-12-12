@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Terminal, Bot, Gamepad2, X, Download, ExternalLink, Mail, Github, Linkedin, Copy, Check } from 'lucide-react';
 import Alverri from './Alverri';
+import ProjectDiagram from '../motion/ProjectDiagram';
 import BootSequence, { bootAlreadySeen } from './BootSequence';
 import SerialMonitor from './SerialMonitor';
 import ShareButton from '../ShareButton';
@@ -108,6 +109,7 @@ const ProjectsPanel = () => (
   <div className="grid gap-3 sm:grid-cols-2">
     {PROJECTS.map((p) => (
       <article key={p.id} className="rounded-lg border border-[#c9a24b]/25 bg-[#0b1513] p-3">
+        <div className="mb-2"><ProjectDiagram id={p.id} compact showCaption={false} /></div>
         <div className="mb-1 flex items-start justify-between gap-2">
           <h4 className="font-semibold text-[#e8dcc0]">{p.name}</h4>
           <span className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[9px] tracking-widest ${statusStyle[p.status]}`}>

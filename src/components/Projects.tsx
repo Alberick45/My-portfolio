@@ -1,3 +1,4 @@
+import ProjectDiagram from './motion/ProjectDiagram';
 import React, { useState, useEffect } from 'react';
 import { 
   Code, Github, ExternalLink, Cpu, Hammer, 
@@ -356,6 +357,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                   className="panel-workshop p-6 rounded-xl border-sky-500/10 hover:border-sky-400/40 cursor-pointer transition-all duration-300 group flex flex-col justify-between"
                 >
                   <div className="space-y-4">
+                    <ProjectDiagram id={project.id} compact showCaption={false} />
                     <div className="flex justify-between items-start">
                       <span className="font-mono-tech text-[10px] text-slate-500 uppercase tracking-wider">{project.version}</span>
                       <div className="flex items-center space-x-2">
@@ -389,7 +391,7 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
                       {project.title}
                     </h3>
                     
-                    <p className="text-slate-400 text-xs line-clamp-3 font-sans leading-relaxed">
+                    <p className="text-slate-400 text-xs line-clamp-2 font-sans leading-relaxed">
                       {project.mission}
                     </p>
                   </div>
@@ -479,6 +481,8 @@ const Projects: React.FC<ProjectsProps> = ({ onOpenModal }) => {
               </div>
 
               {/* Mission Statement */}
+              <ProjectDiagram id={selectedProject.id} />
+
               <div className="space-y-2.5">
                 <h3 className="font-mono-tech text-xs uppercase tracking-wider text-slate-500">Mission</h3>
                 <div className="bg-sky-500/5 border border-sky-500/20 p-4 rounded-xl font-sans text-slate-300 text-sm leading-relaxed">

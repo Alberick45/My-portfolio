@@ -111,10 +111,10 @@ const Hero: React.FC = () => {
           </p>
           <div className="reveal-in mt-10 flex flex-wrap items-center gap-3 [animation-delay:900ms]">
             <button
-              onClick={() => go('showcase')}
+              onClick={() => go('workshop')}
               className="btn-shine group inline-flex items-center gap-2 rounded-lg bg-sky-400 px-6 py-3.5 font-semibold text-slate-950 shadow-[0_10px_30px_-8px_rgba(255,138,85,.6)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-8px_rgba(255,138,85,.75)]"
             >
-              See what I can do <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+              See my projects <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
             </button>
             <a href={PROFILE.cv} className="inline-flex items-center gap-2 rounded-lg border border-slate-600 px-5 py-3.5 font-medium text-slate-100 transition-colors hover:border-slate-300 hover:bg-white/5">
               <Download size={17} /> Résumé
@@ -150,7 +150,7 @@ const Hero: React.FC = () => {
         ))}
       </dl>
 
-      <button onClick={() => go('showcase')} aria-label="Scroll down" className="scroll-cue absolute bottom-5 left-1/2 hidden -translate-x-1/2 text-slate-500 hover:text-slate-200 md:block">
+      <button onClick={() => go('workshop')} aria-label="Scroll down" className="scroll-cue absolute bottom-5 left-1/2 hidden -translate-x-1/2 text-slate-500 hover:text-slate-200 md:block">
         <ChevronDown size={26} />
       </button>
     </section>

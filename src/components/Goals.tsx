@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { adminHeaders } from '../lib/adminAuth';
-import { Target, ArrowRight, Activity, Calendar, Compass, Plus, Edit2, Trash2, X } from 'lucide-react';
+import { Target, ArrowRight, Activity, Calendar, Compass, Plus, Edit2, Trash2, X, Cpu, Wrench, Rocket, Sparkles } from 'lucide-react';
+
+const STAGE_ICONS = [Cpu, Wrench, Rocket, Sparkles];
+const STAGE_COLORS = ['text-sky-400 border-sky-400/60 bg-sky-400/10', 'text-emerald-400 border-emerald-400/50 bg-emerald-400/10', 'text-violet-400 border-violet-400/50 bg-violet-400/10', 'text-amber-400 border-amber-400/50 bg-amber-400/10'];
 
 interface RoadmapItem {
   title: string;
@@ -254,12 +257,25 @@ const Goals: React.FC = () => {
 
         {/* Roadmap lanes grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-start">
-          {lanes.map((lane) => (
+          {lanes.map((lane, li) => {
+            const Icon = STAGE_ICONS[li % 4];
+            return (
             <div key={lane.id} className="space-y-4">
               {/* Lane Header */}
-              <div className="bg-slate-900/60 border border-sky-950/50 p-4 rounded-xl font-mono-tech">
-                <span className="text-white font-bold text-sm block">{lane.title}</span>
-                <span className="text-slate-500 text-[10px] uppercase block mt-1">{lane.subtitle}</span>
+              <div className="relative flex items-center gap-3 font-mono-tech">
+                <span className={`relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 ${STAGE_COLORS[li % 4]}`}>
+                  <Icon size={20} />
+                  {li === 0 && <span className="absolute inset-0 animate-ping rounded-full border border-sky-400/50" />}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-white">{lane.title.replace(/^\d+\.\s*/, '')}</span>
+                  <span className="block text-[10px] uppercase text-slate-500">{lane.subtitle}</span>
+                </span>
+                {li < lanes.length - 1 && (
+                  <span className="road-line pointer-events-none absolute left-14 top-6 hidden h-px w-[calc(100%-3.5rem+1.5rem)] lg:block">
+                    <span className="road-dot" />
+                  </span>
+                )}
               </div>
 
               {/* Lane Items */}
@@ -267,7 +283,7 @@ const Goals: React.FC = () => {
                 {lane.items.map((item, idx) => (
                   <div 
                     key={idx} 
-                    className={`panel-workshop p-5 rounded-xl border-sky-500/10 flex flex-col justify-between space-y-3 hover:border-sky-500/30 transition-all ${
+                    className={`group/rm panel-workshop p-4 rounded-xl border-sky-500/10 flex flex-col justify-between space-y-2 hover:border-sky-500/30 transition-all ${
                       item.status === 'active' ? 'border-sky-500/30 bg-sky-500/5' : ''
                     }`}
                   >
@@ -304,7 +320,7 @@ const Goals: React.FC = () => {
                           )}
                         </div>
                       </div>
-                      <p className="text-slate-400 text-xs leading-relaxed font-sans">
+                      <p className="max-h-0 overflow-hidden text-slate-400 text-xs leading-relaxed font-sans opacity-0 transition-all duration-300 group-hover/rm:max-h-32 group-hover/rm:opacity-100 [@media(hover:none)]:max-h-32 [@media(hover:none)]:opacity-100">
                         {item.description}
                       </p>
                     </div>
@@ -340,7 +356,8 @@ const Goals: React.FC = () => {
                 )}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Bottom philosophy card */}
