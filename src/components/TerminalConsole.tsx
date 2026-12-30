@@ -15,7 +15,7 @@ import {
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  onMode?: (mode: 'system' | 'classic', sectionId?: string) => void;
+  onNavigate: (sectionId: string) => void;
 }
 
 type Kind = 'input' | 'out' | 'ok' | 'err' | 'dim' | 'accent';
@@ -35,8 +35,8 @@ const CHIP = [
 
 const COMMANDS = [
   'help', 'neofetch', 'about', 'skills', 'ls', 'cat', 'projects', 'journal', 'wins', 'resume',
-  'contact', 'hire', 'visitors', 'alverri', 'mode', 'goto', 'flash', 'date', 'history', 'echo',
-  'arena', 'whoami', 'sudo', 'login', 'logout', 'clear', 'exit',
+  'contact', 'hire', 'visitors', 'alverri', 'goto', 'flash', 'date', 'history', 'echo',
+  'whoami', 'sudo', 'login', 'logout', 'clear', 'exit',
 ];
 
 const FILES: Record<string, () => string[]> = {
@@ -50,7 +50,7 @@ const FILES: Record<string, () => string[]> = {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const TerminalConsole: React.FC<Props> = ({ isOpen, onClose, onMode }) => {
+const TerminalConsole: React.FC<Props> = ({ isOpen, onClose, onNavigate }) => {
   const isAdmin = () => localStorage.getItem('isAdminLoggedIn') === 'true';
   const [lines, setLines] = useState<Line[]>([
     ...CHIP.map((t) => ({ text: t, kind: 'accent' as Kind })),
@@ -113,8 +113,7 @@ const TerminalConsole: React.FC<Props> = ({ isOpen, onClose, onMode }) => {
           'neofetch                                       system card',
           'visitors                                       anonymous visit count',
           'alverri <question>                             ask the site assistant',
-          'mode <system|classic> · goto <section>         move around the site',
-          'arena                                          play the robot-programming game',
+          'goto <section>                                 move around the site',
           'flash                                          live self-test of this site (APIs, feeds, speed)',
           'date · history · echo · clear · exit',
           'sudo                                           admin login',
@@ -262,30 +261,12 @@ const TerminalConsole: React.FC<Props> = ({ isOpen, onClose, onMode }) => {
         else print(['alverri › ' + answer(arg).text], 'accent');
         break;
 
-      case 'arena':
-      case 'play':
-        print(['Loading the arena. Beat my times: program a robot through the GRC-style courses.'], 'ok');
-        window.history.pushState({}, '', '/arena');
-        window.dispatchEvent(new Event('pushstate-changed'));
-        setTimeout(onClose, 300);
-        break;
-
-      case 'mode': {
-        const m = args[0]?.toLowerCase();
-        if (m === 'system' || m === 'classic') {
-          print([`Switching to ${m} mode …`], 'ok');
-          onMode?.(m);
-          setTimeout(onClose, 300);
-        } else print(['usage: mode <system|classic>'], 'err');
-        break;
-      }
-
       case 'goto': {
         const target = PANELS.find((p) => p.id === arg.toLowerCase() || p.label.toLowerCase() === arg.toLowerCase());
         if (!target) print([`usage: goto <${PANELS.map((p) => p.id).join('|')}>`], 'err');
         else {
-          print([`Opening ${target.label} in classic view …`], 'ok');
-          onMode?.('classic', target.classicId);
+          print([`Opening ${target.label} …`], 'ok');
+          onNavigate(target.classicId);
           setTimeout(onClose, 300);
         }
         break;
@@ -444,7 +425,7 @@ const TerminalConsole: React.FC<Props> = ({ isOpen, onClose, onMode }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm"
+      className="theme-dark fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm"
       onClick={onClose}
     >
       <div

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Terminal, Layers } from 'lucide-react';
 import { PROJECTS, SKILLS } from '../config/siteContent';
+import LoosePiece from './home/LoosePiece';
 
 interface AboutProps {
   onOpenModal?: (title: string, content: React.ReactNode, subtitle?: string) => void;
@@ -89,6 +90,7 @@ const About: React.FC<AboutProps> = ({ onOpenModal }) => {
   return (
     <section id="about" className="py-20 bg-blueprint-grid bg-[#121316] border-t border-sky-950/40 relative">
       <div className="absolute inset-0 bg-dot-grid opacity-30 pointer-events-none"></div>
+      <LoosePiece id="fix" className="bottom-[0.6rem] right-[9%] rotate-[28deg]" />
 
       <div className="container mx-auto px-4 md:px-6 z-10 relative">
 
@@ -101,9 +103,9 @@ const About: React.FC<AboutProps> = ({ onOpenModal }) => {
             </h2>
           </div>
           <div className="text-slate-400 text-xs font-mono-tech flex items-center gap-4 mt-4 md:mt-0">
-            <span>STATUS: ACTIVE_BUILDER</span>
+            <span>Open to work and collaboration</span>
             <span className="text-sky-500"></span>
-            <span>LOC: GH_TEMA</span>
+            <span>Tema, Ghana</span>
           </div>
         </div>
 
@@ -117,25 +119,25 @@ const About: React.FC<AboutProps> = ({ onOpenModal }) => {
               <div>
                 <h3 className="font-mono-tech text-sky-400 text-sm mb-4 flex items-center">
                   <Terminal size={16} className="mr-2" />
-                  IDENTITY_QUERY.sh
+                  Who I am
                 </h3>
-                <p className="text-slate-300 text-xs leading-relaxed mb-4">
-                  I am a multidisciplinary engineer who loves building concrete physical interfaces and back-end architectures.
-                  My projects focus on optimizing performance, learning from design iterations, and creating tactile digital experiences.
+                <p className="text-slate-300 text-sm leading-relaxed mb-4">
+                  I love finding what is not working for someone and building the thing that fixes it, whether that is an app,
+                  a website or a device.
                 </p>
-                <p className="text-slate-300 text-xs leading-relaxed">
-                  I believe in learning through building and documentation, creating systems that are both highly functional and visually clean.
+                <p className="text-slate-300 text-sm leading-relaxed">
+                  I learn whatever the problem asks for, I use AI to move faster, and I like teaching what I learn.
                 </p>
               </div>
 
               <div className="mt-6 pt-6 border-t border-sky-950/60">
                 <h3 className="font-mono-tech text-sky-400 text-sm mb-3 flex items-center">
                   <Layers size={16} className="mr-2" />
-                  CURRENT_FOCUS.log
+                  Where I am
                 </h3>
                 <p className="text-slate-300 leading-relaxed font-sans text-xs">
-                  Right now, I like exploring embedded logic on ESP32 boards and building systems that bridge the gap between software services and the physical world.
-                  I am currently experimenting with custom wireless communication protocols, local AI integrations, and structural CAD prototyping.
+                  Fourth-year Computer Science and Engineering at UMaT, Ghana. Robotics and IoT Lead at GDG on Campus,
+                  and an organiser at BuzzChat Labs.
                 </p>
               </div>
             </div>
@@ -207,7 +209,7 @@ const About: React.FC<AboutProps> = ({ onOpenModal }) => {
                     href="/albert-transparent.png"
                     width="100%"
                     height="100%"
-                    preserveAspectRatio="xMidYMid slice"
+                    preserveAspectRatio="xMidYMin slice"
                     className="grayscale contrast-125 brightness-90 transition-all duration-500"
                   />
 
@@ -216,7 +218,7 @@ const About: React.FC<AboutProps> = ({ onOpenModal }) => {
                     href="/albert2-transparent.png"
                     width="100%"
                     height="100%"
-                    preserveAspectRatio="xMidYMid slice"
+                    preserveAspectRatio="xMidYMin slice"
                     mask="url(#liquid-mask)"
                   />
                 </svg>

@@ -1,144 +1,64 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X, Terminal, Cpu, Lock } from 'lucide-react';
-import ModeSwitch, { type Mode } from './ModeSwitch';
+import React, { useEffect, useState } from 'react';
+import { Menu, X, Lock } from 'lucide-react';
+import ThemeToggle from './ThemeToggle';
 
-interface HeaderProps {
-  onOpenTerminal: () => void;
-  onNavigateSection?: (sectionId: string) => void;
-  onSwitchMode?: (m: Mode) => void;
-}
+const LINKS = [
+  ['problems', 'Your problem'],
+  ['work', 'Work'],
+  ['ai', 'How I use AI'],
+  ['learn', 'Learn'],
+  ['about', 'About'],
+  ['journal', 'Journal'],
+];
 
-const Header: React.FC<HeaderProps> = ({ onOpenTerminal, onNavigateSection, onSwitchMode }) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(() => {
-    return localStorage.getItem('isAdminLoggedIn') === 'true';
-  });
+const Header: React.FC<{ onNavigateSection: (id: string) => void }> = ({ onNavigateSection }) => {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const admin = localStorage.getItem('isAdminLoggedIn') === 'true';
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 10) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-    };
-
-    const handleStorageChange = () => {
-      setIsAdminLoggedIn(localStorage.getItem('isAdminLoggedIn') === 'true');
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    window.addEventListener('storage', handleStorageChange);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('storage', handleStorageChange);
-    };
+    const on = () => setScrolled(window.scrollY > 10);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
   }, []);
 
-  const handleNavClick = (sectionId: string, e: React.MouseEvent) => {
-    if (onNavigateSection) {
-      e.preventDefault();
-      onNavigateSection(sectionId);
-    }
-    setIsMenuOpen(false);
+  const nav = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    setOpen(false);
+    onNavigateSection(id);
   };
 
-  const handleGoToJournalPage = (e: React.MouseEvent) => {
-    e.preventDefault();
-    setIsMenuOpen(false);
-    window.history.pushState({}, '', '/journal');
-    window.dispatchEvent(new Event('pushstate-changed'));
-  };
+  const links = (
+    <>
+      {LINKS.map(([id, label]) => (
+        <a key={id} href={`/#${id}`} onClick={nav(id)} className="text-sm text-slate-300 hover:text-sky-400">{label}</a>
+      ))}
+      {admin && (
+        <a href="/journal" onClick={(e) => { e.preventDefault(); window.history.pushState({}, '', '/journal'); window.dispatchEvent(new Event('pushstate-changed')); setOpen(false); }} className="inline-flex items-center gap-1.5 text-sm text-amber-400">
+          <Lock size={12} /> Admin journal
+        </a>
+      )}
+      <a href="/#contact" onClick={nav('contact')} className="rounded-lg bg-sky-400 px-4 py-2 text-sm font-semibold text-slate-950">Bring a problem</a>
+    </>
+  );
 
   return (
-    <header className={`fixed w-full z-50 transition-all duration-300 font-mono-tech ${
-      isScrolled 
-        ? 'bg-slate-950/80 backdrop-blur-md border-b border-white/5 py-2' 
-        : 'bg-transparent py-4'
-    }`}>
-      <div className="container mx-auto px-4 md:px-6">
-        <nav className="flex justify-between items-center bg-slate-900/60 border border-sky-950/50 rounded-xl px-4 py-2.5 shadow-lg backdrop-blur-sm">
-          <a
-            href="/#"
-            onClick={(e) => handleNavClick('home', e)}
-            className="flex items-center space-x-2 text-lg font-bold text-sky-400 tracking-wider"
-          >
-            <Cpu size={18} className="text-sky-400 animate-pulse" />
-            <span>ALBERT<span className="text-amber-400">.DEV</span></span>
-            <span className="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded font-normal uppercase tracking-normal hidden sm:inline-block">Classic</span>
+    <header className={`fixed z-50 w-full transition-all ${scrolled || open ? 'border-b border-white/5 bg-[#121316]/90 py-3 backdrop-blur-md' : 'py-5'}`}>
+      <div className="mx-auto max-w-6xl px-5 lg:px-8">
+        <nav className="flex items-center justify-between">
+          <a href="/#" onClick={nav('home')} className="text-lg font-bold tracking-tight text-white">
+            Albert<span className="text-sky-400">.</span>
           </a>
-          
-          {/* Mobile menu button */}
-          <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="lg:hidden text-sky-400 hover:text-white"
-            aria-label="Toggle menu"
-          >
-            {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-          
-          {/* Desktop menu */}
-          <div className="hidden lg:flex items-center space-x-6">
-            <a href="/#" onClick={(e) => handleNavClick('home', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Home</a>
-            <a href="/#about" onClick={(e) => handleNavClick('about', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">About</a>
-            <a href="/#workshop" onClick={(e) => handleNavClick('workshop', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Workshop</a>
-            <a href="/#journal" onClick={(e) => handleNavClick('journal', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Journal</a>
-            <a href="/#roadmap" onClick={(e) => handleNavClick('roadmap', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Roadmap</a>
-            <a href="/#contact" onClick={(e) => handleNavClick('contact', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Contact</a>
-            <a href="/#cv" onClick={(e) => handleNavClick('cv', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Résumé</a>
-            <a href="/arena" onClick={(e) => { e.preventDefault(); window.history.pushState({}, '', '/arena'); window.dispatchEvent(new Event('pushstate-changed')); setIsMenuOpen(false); }} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Arena</a>
-            
-            {isAdminLoggedIn && (
-              <a
-                href="/journal"
-                onClick={handleGoToJournalPage}
-                className="bg-amber-500/10 border border-amber-500/40 text-amber-400 hover:bg-amber-500/20 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide flex items-center transition-all shadow-[0_0_10px_rgba(245,158,11,0.2)]"
-              >
-                <Lock size={12} className="mr-1.5 text-amber-400 animate-pulse" />
-                Admin Journal
-              </a>
-            )}
-
-            {onSwitchMode && <ModeSwitch mode="classic" onChange={onSwitchMode} />}
-            <button 
-              onClick={() => {
-                if (onNavigateSection) onNavigateSection('contact');
-                onOpenTerminal();
-              }}
-              className="border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 px-3.5 py-1.5 rounded-lg text-xs uppercase tracking-wide flex items-center transition-all"
-            >
-              <Terminal size={12} className="mr-1.5" />
-              Terminal.exe
+          <div className="flex items-center gap-4 lg:gap-6">
+            <div className="hidden items-center gap-6 lg:flex">{links}</div>
+            <ThemeToggle />
+            <button type="button" onClick={() => setOpen(!open)} className="text-slate-200 lg:hidden" aria-label="Toggle menu" aria-expanded={open}>
+              {open ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </nav>
-        
-        {/* Mobile menu */}
-        {isMenuOpen && (
-          <div className="lg:hidden mt-2 bg-slate-900 border border-sky-950/80 rounded-xl p-4 flex flex-col space-y-3.5 shadow-2xl">
-            <a href="/#" onClick={(e) => handleNavClick('home', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Home</a>
-            <a href="/#about" onClick={(e) => handleNavClick('about', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">About</a>
-            <a href="/#workshop" onClick={(e) => handleNavClick('workshop', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Workshop</a>
-            <a href="/#journal" onClick={(e) => handleNavClick('journal', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Journal</a>
-            <a href="/#roadmap" onClick={(e) => handleNavClick('roadmap', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Roadmap</a>
-            <a href="/#contact" onClick={(e) => handleNavClick('contact', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Contact</a>
-            <a href="/#cv" onClick={(e) => handleNavClick('cv', e)} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Résumé</a>
-            <a href="/arena" onClick={(e) => { e.preventDefault(); window.history.pushState({}, '', '/arena'); window.dispatchEvent(new Event('pushstate-changed')); setIsMenuOpen(false); }} className="text-slate-300 hover:text-sky-400 transition-colors text-sm uppercase tracking-wide">Arena</a>
-            {onSwitchMode && <ModeSwitch mode="classic" onChange={(m) => { setIsMenuOpen(false); onSwitchMode(m); }} />}
-            <button 
-              onClick={() => {
-                if (onNavigateSection) onNavigateSection('contact');
-                onOpenTerminal();
-                setIsMenuOpen(false);
-              }}
-              className="border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 px-4 py-2 rounded-lg text-sm uppercase tracking-wide flex items-center justify-center transition-all w-full"
-            >
-              <Terminal size={14} className="mr-2" />
-              Terminal.exe
-            </button>
-          </div>
-        )}
+        {open && <div className="reveal-in flex flex-col items-start gap-4 pb-3 pt-5 lg:hidden">{links}</div>}
       </div>
     </header>
   );

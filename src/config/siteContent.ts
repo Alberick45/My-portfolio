@@ -60,11 +60,12 @@ export const PROJECTS: Project[] = [
   {
     id: 'alverri',
     name: 'Alverri',
-    status: 'paused',
-    kind: 'Local companion device',
+    status: 'in_progress',
+    kind: 'Study and research planner',
     blurb:
-      'A local companion: full Software Design Document written and the software prototyped. Paused before hardware integration. The assistant on this page borrows its name.',
-    tags: ['Design doc', 'Prototype'],
+      'A planner that runs on your own computer: it reads your course PDFs into a topic tree and suggests a short plan each day. No account, no hosting.',
+    tags: ['Local-first', 'Study tool'],
+    link: 'https://github.com/Alberick45/Alverri',
   },
   {
     id: 'emergency-hygiene-station',
@@ -85,6 +86,18 @@ export const SKILLS: { group: string; items: string[] }[] = [
 ];
 
 export const EXPERIENCE = [
+  {
+    title: 'Organiser',
+    org: 'BuzzChat Labs',
+    dates: '',
+    points: ['Help run a community where beginners and programmers build real projects together.'],
+  },
+  {
+    title: 'Robotics and IoT Lead',
+    org: 'GDG on Campus, UMaT',
+    dates: '',
+    points: ['Lead the robotics and IoT track of the campus developer group.'],
+  },
   {
     title: 'IT Hardware Engineering Intern',
     org: 'Ghana Grid Company Limited (GRIDCo)',

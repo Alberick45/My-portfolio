@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Share2, Link2, Check, Mail, MessageCircle, Linkedin, Send } from 'lucide-react';
 
 interface Props {
@@ -31,11 +32,31 @@ const ShareButton: React.FC<Props> = ({ url, text, title = "Albert's portfolio",
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const canNative = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+  // Open below the button, or above it when there is no room, and keep it on screen.
+  useLayoutEffect(() => {
+    if (!open) { setPos(null); return; }
+    const place = () => {
+      const b = box.current?.getBoundingClientRect();
+      const m = menu.current;
+      if (!b || !m) return;
+      const below = b.bottom + 8;
+      const top = below + m.offsetHeight <= window.innerHeight - 8 ? below : Math.max(8, b.top - m.offsetHeight - 8);
+      const left = align === 'right' ? b.right - m.offsetWidth : b.left;
+      setPos({ top, left: Math.max(8, Math.min(left, window.innerWidth - m.offsetWidth - 8)) });
+    };
+    place();
+    window.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
+    return () => { window.removeEventListener('scroll', place); window.removeEventListener('resize', place); };
+  }, [open, align]);
 
   useEffect(() => {
     if (!open) return;
-    const off = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const off = (e: PointerEvent) => { const t = e.target as Node; if (!box.current?.contains(t) && !menu.current?.contains(t)) setOpen(false); };
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('pointerdown', off);
     document.addEventListener('keydown', esc);
@@ -88,11 +109,12 @@ const ShareButton: React.FC<Props> = ({ url, text, title = "Albert's portfolio",
         <Share2 size={variant === 'icon' ? 15 : 17} />
         {variant !== 'icon' && label}
       </button>
-      {open && (
+      {open && createPortal(
         <div
+          ref={menu}
           role="menu"
-          className={`absolute z-[70] mt-2 w-60 rounded-xl border border-white/10 bg-[#1b1c20] p-1.5 text-sm text-slate-200 shadow-[0_20px_50px_rgba(0,0,0,.6)] ${align === 'right' ? 'right-0' : 'left-0'}`}
-          style={{ animation: 'pop-in .18s ease-out both' }}
+          className={`fixed z-[80] max-h-[calc(100vh-16px)] w-60 overflow-y-auto rounded-xl border border-white/10 bg-[#1b1c20] p-1.5 text-sm text-slate-200 shadow-[0_20px_50px_rgba(0,0,0,.6)]`}
+          style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden' }}
         >
           <p className="px-3 pb-1.5 pt-2 text-xs text-slate-500">Send this link</p>
           {canNative && (
@@ -108,7 +130,8 @@ const ShareButton: React.FC<Props> = ({ url, text, title = "Albert's portfolio",
           <button role="menuitem" onClick={copy} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-white/5">
             {copied ? <Check size={16} className="text-emerald-400" /> : <Link2 size={16} />} {copied ? 'Link copied' : 'Copy link'}
           </button>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

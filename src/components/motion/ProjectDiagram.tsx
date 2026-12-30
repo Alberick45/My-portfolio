@@ -95,10 +95,10 @@ const ProjectDiagram: React.FC<{ id: string; compact?: boolean; showCaption?: bo
   const uid = `pd-${id}`;
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   return (
-    <figure className="m-0">
+    <figure className="theme-dark m-0">
       <svg
         viewBox="0 0 320 150"
-        className={`w-full rounded-lg border border-white/5 bg-slate-950/60 ${compact ? 'max-h-[130px]' : ''}`}
+        className={`w-full rounded-lg border border-white/5 bg-slate-950 ${compact ? 'max-h-[130px]' : ''}`}
         role="img"
         aria-label={spec.caption}
       >

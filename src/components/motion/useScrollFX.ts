@@ -111,6 +111,10 @@ export function useScrollFX(enabled: boolean, routeKey: string) {
       const r = card.getBoundingClientRect();
       card.style.setProperty('--mx', `${e.clientX - r.left}px`);
       card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      // Lean at most a few degrees; wide panels lean less so text stays crisp.
+      const max = Math.min(5, 1600 / r.width);
+      card.style.setProperty('--rx', `${(-((e.clientY - r.top) / r.height - 0.5) * max).toFixed(2)}deg`);
+      card.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width - 0.5) * max).toFixed(2)}deg`);
     };
     if (fine && !reduced) document.addEventListener('pointermove', onMove, { passive: true });
 

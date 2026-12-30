@@ -35,4 +35,4 @@ export const readChallenge = (): Challenge | null => {
   return { level, beat, from: from && /^[A-Za-z0-9_\- ]{2,16}$/.test(from) ? from : null, mode: m && (MODES as string[]).includes(m) ? (m as Mode) : null };
 };
 
-export const PORTFOLIO_TEXT = "Check out Albert's portfolio: a 3D robot-programming game you can play, plus his embedded, IoT and web projects.";
+export const PORTFOLIO_TEXT = 'Got a problem that software or a smart device could fix? Bring it to Albert.';

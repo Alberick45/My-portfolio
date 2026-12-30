@@ -76,7 +76,7 @@ const Scene: React.FC<{ category: string }> = ({ category }) => {
 const PostCover: React.FC<{ content: string; category: string }> = ({ content, category }) => {
   const img = firstImage(content);
   return (
-    <div className="-mx-6 -mt-6 mb-5 h-36 overflow-hidden rounded-t-xl border-b border-white/5 bg-slate-950">
+    <div className="theme-dark -mx-6 -mt-6 mb-5 h-36 overflow-hidden rounded-t-xl border-b border-white/5 bg-slate-950">
       {img ? (
         <img src={img} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
       ) : (
