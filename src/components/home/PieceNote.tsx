@@ -30,7 +30,7 @@ const PieceNote: React.FC = () => {
             <p className="mt-3 font-semibold text-amber-200">The bar is whole. You think like a problem solver.</p>
             <div className="mt-3 flex flex-wrap gap-3">
               <button type="button" onClick={act(() => sendProblem('I found all three pieces. My problem is: '))} className="rounded-lg bg-sky-400 px-4 py-2 text-sm font-semibold text-slate-950">Bring me yours</button>
-              <button type="button" onClick={act(() => go('home'))} className="text-sm text-slate-300 underline underline-offset-4">See the bar</button>
+              <button type="button" onClick={act(() => go('home'))} className="text-sm text-slate-300 underline underline-offset-4">See it wrapped</button>
             </div>
           </>
         ) : (

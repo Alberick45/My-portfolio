@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Terminal, Layers } from 'lucide-react';
 import { PROJECTS, SKILLS } from '../config/siteContent';
-import LoosePiece from './home/LoosePiece';
 
 interface AboutProps {
   onOpenModal?: (title: string, content: React.ReactNode, subtitle?: string) => void;
@@ -90,7 +89,6 @@ const About: React.FC<AboutProps> = ({ onOpenModal }) => {
   return (
     <section id="about" className="py-20 bg-blueprint-grid bg-[#121316] border-t border-sky-950/40 relative">
       <div className="absolute inset-0 bg-dot-grid opacity-30 pointer-events-none"></div>
-      <LoosePiece id="fix" className="bottom-[0.6rem] right-[9%] rotate-[28deg]" />
 
       <div className="container mx-auto px-4 md:px-6 z-10 relative">
 
@@ -206,7 +204,7 @@ const About: React.FC<AboutProps> = ({ onOpenModal }) => {
                   {/* Base Grayscale Image */}
                   {/* Base Grayscale Image */}
                   <image
-                    href="/albert-transparent.png"
+                    href="/albert-transparent.webp"
                     width="100%"
                     height="100%"
                     preserveAspectRatio="xMidYMin slice"
@@ -215,7 +213,7 @@ const About: React.FC<AboutProps> = ({ onOpenModal }) => {
 
                   {/* Masked Color Image - matched scale, background removed */}
                   <image
-                    href="/albert2-transparent.png"
+                    href="/albert2-transparent.webp"
                     width="100%"
                     height="100%"
                     preserveAspectRatio="xMidYMin slice"

@@ -10,6 +10,25 @@ export const PIECES = [
 
 export type PieceId = (typeof PIECES)[number]['id'];
 
+// New hiding places on every visit: three sections, never near neighbours.
+const SPOTS = ['problems', 'fix', 'work', 'ai', 'learn', 'workshop', 'bench', 'about', 'journal', 'roadmap', 'builders', 'contact'];
+const MIN_GAP = 3;
+
+const hide = () => {
+  let at: number[];
+  do {
+    at = PIECES.map(() => Math.floor(Math.random() * SPOTS.length)).sort((a, b) => a - b);
+  } while (at.some((n, i) => i > 0 && n - at[i - 1] < MIN_GAP));
+  return PIECES.map((p, i) => ({
+    id: p.id,
+    section: SPOTS[at[i]],
+    edge: Math.random() < 0.5 ? ('top' as const) : ('bottom' as const),
+    left: 8 + Math.random() * 74, // percent; stays clear of the dots on the right
+    turn: Math.round(Math.random() * 60 - 30),
+  }));
+};
+export const PLACES = hide();
+
 let state: { found: PieceId[]; last: PieceId | null } = { found: [], last: null };
 const listeners = new Set<() => void>();
 const set = (next: typeof state) => {

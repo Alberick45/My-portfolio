@@ -65,7 +65,7 @@ const ScrollChrome: React.FC = () => {
         <div ref={bar} className="h-full origin-left bg-gradient-to-r from-sky-500 via-sky-300 to-amber-300 shadow-[0_0_12px_rgba(255,138,85,.7)]" style={{ transform: 'scaleX(0)' }} />
       </div>
       <nav aria-label="Page sections" className="fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 xl:block">
-        <ul className="flex flex-col items-end gap-3">
+        <ul className="flex flex-col items-end">
           {ids.map((id) => {
             const on = id === active;
             return (
@@ -76,7 +76,7 @@ const ScrollChrome: React.FC = () => {
                     e.preventDefault();
                     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
-                  className="group flex items-center gap-3"
+                  className="group flex h-6 min-w-6 items-center justify-end gap-3"
                   aria-label={LABELS[id]}
                   aria-current={on ? 'true' : undefined}
                 >

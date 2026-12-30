@@ -11,6 +11,7 @@ const Contact: React.FC<{ onOpenTerminal?: () => void }> = ({ onOpenTerminal }) 
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'mail'>('idle');
   const message = useRef<HTMLTextAreaElement>(null);
+  const trap = useRef<HTMLInputElement>(null);
 
   // Other sections can pre-fill the problem.
   useEffect(() => {
@@ -33,14 +34,12 @@ const Contact: React.FC<{ onOpenTerminal?: () => void }> = ({ onOpenTerminal }) 
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const key = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
-    if (!key || key.includes('your_web3forms')) return byMail();
     setStatus('sending');
     try {
-      const r = await fetch('https://api.web3forms.com/submit', {
+      const r = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ access_key: key, ...form, subject: 'A problem from your portfolio', from_name: `${form.name} via Portfolio` }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, website: trap.current?.value }),
       });
       if (!(await r.json()).success) throw new Error('failed');
       setStatus('sent');
@@ -58,6 +57,7 @@ const Contact: React.FC<{ onOpenTerminal?: () => void }> = ({ onOpenTerminal }) 
             Bring me your <span className="text-sky-400">problem</span>
           </h2>
           <p className="mt-4 text-lg text-slate-400">Write it the way you would tell a friend. No technical words needed.</p>
+          <p className="mt-2 text-sm text-slate-400">What happens next: I read it, ask you a few questions, and tell you honestly whether I can help.</p>
         </div>
 
         <div className="mt-10 flex flex-col gap-6 lg:flex-row">
@@ -73,6 +73,7 @@ const Contact: React.FC<{ onOpenTerminal?: () => void }> = ({ onOpenTerminal }) 
                 <input required type="email" value={form.email} onChange={set('email')} autoComplete="email" className={`${field} mt-2`} />
               </label>
             </div>
+            <input ref={trap} name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
             <div className="flex flex-wrap items-center gap-3">
               <button type="submit" disabled={status === 'sending'} className="btn-shine inline-flex items-center gap-2 rounded-lg bg-sky-400 px-6 py-3.5 font-semibold text-slate-950 disabled:opacity-60">
                 {status === 'sending' ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Send it to me

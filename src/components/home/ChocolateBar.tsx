@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { sendProblem } from './go';
 import { goToNextPiece, usePieces, PIECES } from './missingPiece';
 
@@ -10,6 +10,21 @@ const ChocolateBar: React.FC = () => {
   const [asked, setAsked] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
   const done = found.length === PIECES.length;
+
+  // Wrap it only once it is on screen, so nobody misses the fold.
+  const [wrap, setWrap] = useState(false);
+  useEffect(() => {
+    const el = bar.current;
+    if (!done || !el) return;
+    let t = 0;
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      seen.disconnect();
+      t = window.setTimeout(() => setWrap(true), 900);
+    }, { threshold: 0.6 });
+    seen.observe(el);
+    return () => { seen.disconnect(); clearTimeout(t); };
+  }, [done]);
 
   // The bar leans towards the cursor like a real object.
   const lean = (e: React.PointerEvent) => {
@@ -25,7 +40,7 @@ const ChocolateBar: React.FC = () => {
   return (
     <div className="mx-auto w-full max-w-[19rem]" onPointerMove={lean} onPointerLeave={rest}>
       <div style={{ perspective: 1100 }}>
-        <div ref={bar} className={`choc-bar ${done ? 'choc-whole' : ''}`} style={{ display: 'grid', gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
+        <div ref={bar} className={`choc-bar ${wrap ? 'choc-wrapped' : ''}`} style={{ display: 'grid', gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
           {Array.from({ length: COLS * ROWS }, (_, i) => {
             const piece = PIECES.find((p) => p.cell === i);
             if (!piece) return <span key={i} className="choc-square" style={{ animationDelay: `${0.3 + i * 0.04}s` }} />;
@@ -34,12 +49,28 @@ const ChocolateBar: React.FC = () => {
               <button key={i} type="button" onClick={() => setAsked(true)} className="choc-gap" aria-label="A piece of the chocolate is missing">?</button>
             );
           })}
+          {wrap && (
+            <span className="wrap" aria-hidden>
+              <span className="foil foil-left" />
+              <span className="foil foil-right" />
+              <span className="foil foil-bottom" />
+              <span className="foil foil-top" />
+              <span className="wrap-glint" />
+              <span className="sleeve">
+                <span className="sleeve-small">Problem</span>
+                <strong>Solved</strong>
+                <span>You noticed what was missing.</span>
+              </span>
+              <span className="seal">A.</span>
+            </span>
+          )}
         </div>
       </div>
 
       <div className="mt-5 min-h-[6.5rem] text-center text-sm" aria-live="polite">
         {done ? (
           <div className="reveal-in">
+            <p className="sr-only">Solved. You noticed what was missing.</p>
             <p className="font-semibold text-amber-200">Notice. Understand. Fix.</p>
             <p className="mt-1 text-slate-400">You closed every gap. What is missing in yours?</p>
             <button type="button" onClick={() => sendProblem('What is missing for me is: ')} className="mt-2 font-semibold text-sky-300 underline underline-offset-4">Tell me</button>

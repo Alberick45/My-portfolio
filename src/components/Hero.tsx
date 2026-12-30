@@ -15,9 +15,12 @@ const useTyped = (words: string[]) => {
   useEffect(() => {
     if (reduced) return;
     let w = 0, c = 0, del = false, t = 0;
+    let rounds = 0;
     const tick = () => {
       const word = words[w];
-      if (!del) { c++; if (c === word.length) { del = true; t = window.setTimeout(tick, 1500); setText(word); return; } }
+      // One pass through the list, then rest on the first phrase so nothing moves forever.
+      if (!del && c === word.length - 1 && w === 0 && rounds > 0) { setText(word); return; }
+      if (!del) { c++; if (c === word.length) { if (w === words.length - 1) rounds++; del = true; t = window.setTimeout(tick, 1500); setText(word); return; } }
       else { c--; if (c === 0) { del = false; w = (w + 1) % words.length; } }
       setText(word.slice(0, c));
       t = window.setTimeout(tick, del ? 38 : 70);

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import LoosePiece from './LoosePiece';
 
 const STEPS = [
   { t: 'Understand', me: 'I ask questions until I can say your problem back to you.', ai: 'Helps me research what already exists.' },
@@ -28,7 +27,6 @@ const WithAI: React.FC = () => {
 
   return (
     <section id="ai" className="relative border-t border-white/5 px-5">
-      <LoosePiece id="understand" className="bottom-[0.6rem] right-[14%] -rotate-12" />
       <div className="mx-auto max-w-6xl" ref={box}>
         <div className="max-w-2xl">
           <h2 className="text-3xl font-bold tracking-tight text-white md:text-5xl">

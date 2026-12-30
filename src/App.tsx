@@ -6,6 +6,7 @@ import Work from './components/home/Work';
 import WithAI from './components/home/WithAI';
 import Learn from './components/home/Learn';
 import BeforeAfter from './components/home/BeforeAfter';
+import LoosePieces from './components/home/LoosePieces';
 import PieceNote from './components/home/PieceNote';
 import About from './components/About';
 import Projects from './components/Projects';
@@ -116,6 +117,7 @@ function PortfolioApp() {
           <Builders />
           <Contact onOpenTerminal={openTerminal} />
           <CvSection />
+          <LoosePieces />
         </main>
       )}
       <Footer onNavigateSection={goTo} />

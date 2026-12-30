@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ExternalLink, Github } from 'lucide-react';
 import ProjectDiagram from '../motion/ProjectDiagram';
-import LoosePiece from './LoosePiece';
 
 type Kind = 'Apps' | 'Web' | 'Devices' | 'Games';
 const GH = 'https://github.com/Alberick45/';
@@ -64,7 +63,6 @@ const Work: React.FC = () => {
 
   return (
     <section id="work" className="relative border-t border-white/5 px-5">
-      <LoosePiece id="notice" className="right-[8%] top-[0.6rem] rotate-[17deg]" />
       <div className="mx-auto max-w-6xl">
         <div className="max-w-2xl">
           <h2 className="text-3xl font-bold tracking-tight text-white md:text-5xl">
