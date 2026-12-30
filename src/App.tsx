@@ -9,17 +9,13 @@ import BeforeAfter from './components/home/BeforeAfter';
 import LoosePieces from './components/home/LoosePieces';
 import PieceNote from './components/home/PieceNote';
 import About from './components/About';
-import Projects from './components/Projects';
-import Goals from './components/Goals';
 import Blog from './components/Blog';
 import Contact from './components/Contact';
 import CvSection from './components/CvSection';
-import TechMarquee from './components/motion/TechMarquee';
 import ScrollChrome from './components/motion/ScrollChrome';
 import { useScrollFX } from './components/motion/useScrollFX';
 import Footer from './components/Footer';
 import BuildBench from './components/fx/BuildBench';
-import Builders from './components/fx/Builders';
 import CommandPalette from './components/fx/CommandPalette';
 import TerminalConsole from './components/TerminalConsole';
 import ArenaPage from './components/arena/ArenaPage';
@@ -108,13 +104,9 @@ function PortfolioApp() {
           <Work />
           <WithAI />
           <Learn />
-          <TechMarquee />
-          <Projects />
           <BuildBench />
           <About />
           <Blog teaser={true} />
-          <Goals />
-          <Builders />
           <Contact onOpenTerminal={openTerminal} />
           <CvSection />
           <LoosePieces />

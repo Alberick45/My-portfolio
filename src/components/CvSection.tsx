@@ -11,7 +11,7 @@ const CvSection: React.FC = () => (
           <h2 className="text-2xl font-bold tracking-wide text-slate-100">Résumé</h2>
         </div>
         <p className="mb-5 max-w-2xl text-slate-400">
-          {PROFILE.seeking} One page, always the latest version.
+          Open to projects, internships and collaboration. One page, always the latest version.
         </p>
         <div className="mb-5 flex flex-wrap gap-3">
           <a

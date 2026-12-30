@@ -10,11 +10,8 @@ const LABELS: Record<string, string> = {
   work: 'Work',
   ai: 'How I use AI',
   learn: 'Learn',
-  workshop: 'Build logs',
   bench: 'Build bench',
-  builders: 'Build with me',
   journal: 'Journal',
-  roadmap: 'Roadmap',
   contact: 'Contact',
   cv: 'Résumé',
 };

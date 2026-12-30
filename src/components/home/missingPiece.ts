@@ -11,7 +11,7 @@ export const PIECES = [
 export type PieceId = (typeof PIECES)[number]['id'];
 
 // New hiding places on every visit: three sections, never near neighbours.
-const SPOTS = ['problems', 'fix', 'work', 'ai', 'learn', 'workshop', 'bench', 'about', 'journal', 'roadmap', 'builders', 'contact'];
+const SPOTS = ['problems', 'fix', 'work', 'ai', 'learn', 'bench', 'about', 'journal', 'contact'];
 const MIN_GAP = 3;
 
 const hide = () => {
