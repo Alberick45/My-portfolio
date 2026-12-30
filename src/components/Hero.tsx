@@ -62,7 +62,7 @@ const Hero: React.FC = () => {
           <h1 className="reveal-in text-[2.5rem] font-bold leading-[1.05] tracking-tight text-white sm:text-6xl md:text-[4.3rem] [animation-delay:120ms]">
             Bring me the problem.
             <br />
-            I'll build the fix.
+            <span className="hero-fix">I'll build the fix.</span>
           </h1>
           <p className="reveal-in mt-5 min-h-[2rem] text-xl text-slate-300 sm:text-2xl [animation-delay:300ms]">
             It could be <span className="font-semibold text-sky-400">{typed || ' '}<span className="caret" /></span>
